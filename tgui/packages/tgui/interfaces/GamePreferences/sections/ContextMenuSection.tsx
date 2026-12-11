@@ -592,8 +592,8 @@ export const ContextMenuSection = (props) => {
   return (
     <Stack vertical>
       <DropdownRow
-        label="Меню на Shift+ПКМ"
-        hint="ПКМ выполняет второе действие. Тип меню также можно выбрать командой «Режим ПКМ» во вкладке OOC или через заголовок меню действий."
+        label="Тип меню"
+        hint="Shift+ПКМ открывает меню. У призрака ПКМ открывает меню, а Shift+ПКМ позволяет следовать за целью или перейти на клетку."
         options={CONTEXT_MENU_TYPE_OPTIONS}
         value={useByondContextMenu}
         onSelect={(value) => act('set_context_menu_type', { value })}

@@ -29,10 +29,10 @@
 		return
 	if(swallow_right_button_release(params))
 		return
-	// Shift+ПКМ обрабатывается до сигналов обычного клика, в том числе в мехе.
-	if(active_context_menu || (findtext(params, "shift=1") && findtext(params, "right=1")))
+	// Жест меню обрабатываем до сигналов обычного клика, в том числе в мехе.
+	if(active_context_menu || (findtext(params, "right=1") && (isobserver(src) || findtext(params, "shift=1"))))
 		var/list/modifiers = params2list(params)
-		var/menu_click = is_context_menu_click(modifiers)
+		var/menu_click = is_context_menu_click(modifiers, isobserver(src))
 		if(active_context_menu)
 			var/passes = modifiers[RIGHT_CLICK] || active_context_menu.click_passes(A, modifiers)
 			close_context_menu(menu_click ? "reopen" : "click", A)

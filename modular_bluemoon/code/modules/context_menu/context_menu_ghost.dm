@@ -1,4 +1,4 @@
-/// Второе действие призрака - то же, что двойной ЛКМ, кроме возврата в тело: следовать за объектом или перейти на клетку
+// Shift+ПКМ следует за объектом или переносит призрака на клетку.
 /mob/dead/observer/proc/ghost_right_click(atom/A)
 	if(ismovable(A) && A != src)
 		ManualFollow(A)
@@ -102,13 +102,13 @@
 		if(ghost.orbiting?.parent == A)
 			result += new /datum/context_menu_entry/ghost_unfollow("Перестать следовать", null, CONTEXT_ENTRY_CURRENT)
 		else
-			result += new /datum/context_menu_entry/ghost_follow("Следовать", "ПКМ", CONTEXT_ENTRY_NORMAL)
+			result += new /datum/context_menu_entry/ghost_follow("Следовать", "Shift+ПКМ", CONTEXT_ENTRY_NORMAL)
 	if(ismob(A) && A != ghost)
 		if(ghost.observetarget == A)
 			result += new /datum/context_menu_entry/ghost_stop_observe("Перестать смотреть [A.ru_ego()] глазами", null, CONTEXT_ENTRY_CURRENT)
 		else
 			result += new /datum/context_menu_entry/ghost_observe("Смотреть [A.ru_ego()] глазами", null, CONTEXT_ENTRY_NORMAL)
-	var/datum/context_menu_entry/jump_entry = new /datum/context_menu_entry/ghost_jump("Перейти сюда", isturf(A) ? "ПКМ" : null, CONTEXT_ENTRY_NORMAL)
+	var/datum/context_menu_entry/jump_entry = new /datum/context_menu_entry/ghost_jump("Перейти сюда", isturf(A) ? "Shift+ПКМ" : null, CONTEXT_ENTRY_NORMAL)
 	// голый пол и сам призрак меню не открывают, как и у живых: перейти туда можно и без меню
 	jump_entry.filler = isturf(A) || A == ghost
 	result += jump_entry

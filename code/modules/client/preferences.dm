@@ -445,7 +445,7 @@ GLOBAL_LIST_EMPTY(preferences_datums)
 	var/widescreenpref = TRUE
 	///Strip menu style
 	var/long_strip_menu = TRUE
-	// Тип меню на Shift+ПКМ. ПКМ всегда выполняет действие.
+	// Тип контекстного меню. Призрак открывает его по ПКМ, остальные — по Shift+ПКМ.
 	var/use_byond_context_menu = FALSE
 	/// Вид меню действий: настройка -> значение, варианты в GLOB.context_menu_style_choices. Нет ключа - по умолчанию.
 	var/list/context_menu_style

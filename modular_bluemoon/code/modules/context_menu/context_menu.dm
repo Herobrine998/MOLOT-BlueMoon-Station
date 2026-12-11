@@ -15,8 +15,8 @@
 		addtimer(CALLBACK(src, PROC_REF(send_context_menu_page), menu_control), CONTEXT_MENU_HTML_PAGE_GRACE * 2, TIMER_UNIQUE)
 
 // Используем кнопку, которая вызвала событие. ЛКМ при зажатой ПКМ тоже приходит с right=1.
-/proc/is_context_menu_click(list/modifiers)
-	return modifiers[SHIFT_CLICK] && modifiers[RIGHT_CLICK] && !modifiers[CTRL_CLICK] && !modifiers[ALT_CLICK] && !modifiers[MIDDLE_CLICK] && !modifiers["context_menu"] && (!modifiers["button"] || modifiers["button"] == "right")
+/proc/is_context_menu_click(list/modifiers, menu_on_right_click)
+	return (!!modifiers[SHIFT_CLICK] != menu_on_right_click) && modifiers[RIGHT_CLICK] && !modifiers[CTRL_CLICK] && !modifiers[ALT_CLICK] && !modifiers[MIDDLE_CLICK] && !modifiers["context_menu"] && (!modifiers["button"] || modifiers["button"] == "right")
 
 // Отбрасываем остаточный клик после перетаскивания. ЛКМ при зажатой ПКМ остаётся действием.
 /proc/click_is_drag_leftover(list/modifiers)
@@ -58,7 +58,7 @@
 /client/verb/toggle_right_click_mode()
 	set category = "OOC"
 	set name = "Режим ПКМ"
-	set desc = "Выбрать контекстное меню для Shift+ПКМ"
+	set desc = "Выбрать тип контекстного меню"
 	choose_context_menu_type()
 
 /client/proc/choose_context_menu_type()
@@ -66,7 +66,7 @@
 		return
 	var/static/list/options = list("Меню действий", "Меню BYOND")
 	var/current = prefs.use_byond_context_menu ? "Меню BYOND" : "Меню действий"
-	var/choice = tgui_input_list(mob, "ПКМ выполняет второе действие. Какое меню открывать по Shift+ПКМ?", "Контекстное меню", options, current)
+	var/choice = tgui_input_list(mob, "Какое меню открывать? У призрака меню открывается по ПКМ, у остальных — по Shift+ПКМ.", "Контекстное меню", options, current)
 	if(choice && !QDELETED(src))
 		set_context_menu_type(choice == "Меню BYOND")
 

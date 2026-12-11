@@ -11,7 +11,7 @@
 	if(!client && mob_eye != src)
 		set_observetarget(mob_eye)
 
-// Shift+ПКМ открывает меню с действиями призрака, включая наблюдение и перемещение.
+// ПКМ открывает меню с действиями призрака, включая наблюдение и перемещение.
 /datum/unit_test/context_menu_ghost_entries
 
 /datum/unit_test/context_menu_ghost_entries/Run()
@@ -20,9 +20,9 @@
 	var/mob/living/carbon/human/target = allocate(/mob/living/carbon/human/dummy/consistent, get_step(ghost, EAST))
 	var/obj/item/pen/pen = allocate(/obj/item/pen, get_step(ghost, NORTH))
 
-	ghost.CommonClickOn(target, "shift=1;right=1")
+	ghost.CommonClickOn(target, "right=1")
 	var/datum/context_menu/menu = ghost.active_context_menu
-	TEST_ASSERT_NOTNULL(menu, "Shift+ПКМ призрака не открыл меню")
+	TEST_ASSERT_NOTNULL(menu, "ПКМ призрака не открыл меню")
 	TEST_ASSERT_EQUAL(menu.target, target, "Меню призрака открылось не на цели")
 	for(var/name in list("Осмотреть", "Следовать", "Смотреть [target.ru_ego()] глазами", "Перейти сюда"))
 		TEST_ASSERT_NOTNULL(find_context_entry(menu, name), "В меню призрака по мобу нет «[name]»")
@@ -48,16 +48,16 @@
 
 	TEST_ASSERT_NULL(ghost.open_context_menu(get_step(pen_turf, NORTH), "right=1"), "Голый пол открыл меню призрака")
 
-// У призрака ПКМ следует за целью, а Shift+ЛКМ осматривает.
+// У призрака Shift+ПКМ следует за целью, а Shift+ЛКМ осматривает.
 /datum/unit_test/context_menu_ghost_modes
 
 /datum/unit_test/context_menu_ghost_modes/Run()
 	var/mob/dead/observer/context_menu_probe/ghost = allocate(/mob/dead/observer/context_menu_probe)
 	ghost.forceMove(run_loc_floor_bottom_left)
 	var/mob/living/carbon/human/target = allocate(/mob/living/carbon/human/dummy/consistent, get_step(ghost, EAST))
-	ghost.CommonClickOn(target, "right=1")
-	TEST_ASSERT_NULL(ghost.active_context_menu, "ПКМ призрака открыл меню")
-	TEST_ASSERT_EQUAL(ghost.orbiting?.parent, target, "ПКМ призрака не повёл за целью")
+	ghost.CommonClickOn(target, "shift=1;right=1")
+	TEST_ASSERT_NULL(ghost.active_context_menu, "Shift+ПКМ призрака открыл меню")
+	TEST_ASSERT_EQUAL(ghost.orbiting?.parent, target, "Shift+ПКМ призрака не повёл за целью")
 	ghost.orbiting.end_orbit(ghost)
 	ghost.CommonClickOn(target, "shift=1;left=1")
 	TEST_ASSERT(ghost.examined, "Shift+ЛКМ призрака не осматривает")
@@ -84,7 +84,7 @@
 	ghost.orbiting.end_orbit(ghost)
 
 	ghost.set_observetarget(target)
-	ghost.CommonClickOn(get_step(target, EAST), "right=1")
+	ghost.CommonClickOn(get_step(target, EAST), "shift=1;right=1")
 	TEST_ASSERT_NULL(ghost.observetarget, "Второе действие оставило камеру на цели наблюдения")
 
 	ghost.set_observetarget(target)
@@ -154,7 +154,7 @@
 	ghost.forceMove(run_loc_floor_bottom_left)
 	TEST_ASSERT_NULL(ghost.open_context_menu(ghost, "right=1"), "ПКМ призрака по себе открыл меню")
 
-// Shift+ПКМ открывает контекстное меню при включённом точном режиме спавна.
+// ПКМ открывает контекстное меню призрака при включённом точном режиме спавна.
 /datum/unit_test/context_menu_spawnpanel_right_click
 
 /datum/unit_test/context_menu_spawnpanel_right_click/Run()
@@ -166,9 +166,9 @@
 	panel.precise_mode = PRECISE_MODE_COPY
 	ghost.click_intercept = panel
 
-	ghost.CommonClickOn(pen, "shift=1;right=1")
-	TEST_ASSERT_NOTNULL(ghost.active_context_menu, "Shift+ПКМ в точном режиме панели спавна не открыл меню")
-	TEST_ASSERT_EQUAL(panel.selected_atom, "[/obj/item/pen/fountain]", "Shift+ПКМ в точном режиме скопировал тип")
+	ghost.CommonClickOn(pen, "right=1")
+	TEST_ASSERT_NOTNULL(ghost.active_context_menu, "ПКМ в точном режиме панели спавна не открыл меню")
+	TEST_ASSERT_EQUAL(panel.selected_atom, "[/obj/item/pen/fountain]", "ПКМ в точном режиме скопировал тип")
 	ghost.close_context_menu()
 	TEST_ASSERT(ghost.check_click_intercept("left=1", pen), "ЛКМ в точном режиме больше не перехватывается")
 	TEST_ASSERT(ghost.check_click_intercept("left=1;right=1;button=left;drag=right", pen), "ЛКМ при зажатом ПКМ не перехватывается")

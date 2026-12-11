@@ -7,6 +7,11 @@
 /// Таймер отложенной перестройки макросов, чтобы верб "Fix Keybindings" мог его снять.
 /client/var/macro_assert_timer
 
+/client
+	// Наборы, в которых установлены клиентские макросы для меню BYOND.
+	var/tmp/list/byond_context_menu_macrosets
+	var/tmp/byond_context_menu_on_right_click = FALSE
+
 /datum/proc/key_down(key, client/user, full_key) // Called when a key is pressed down initially
 	SHOULD_CALL_PARENT(TRUE)
 	SHOULD_NOT_SLEEP(TRUE)
@@ -49,14 +54,33 @@
 		erase_output = "[erase_output];[macro_name].parent=null"
 	winset(src, null, erase_output)
 
-/client/proc/apply_macro_set(name, list/macroset)
+/client/proc/apply_macro_set(name, list/macroset, clone_set = TRUE)
 	ASSERT(name)
 	ASSERT(islist(macroset))
-	winclone(src, "default", name)
+	if(clone_set)
+		winclone(src, "default", name)
 	for(var/i in 1 to length(macroset))
 		var/key = macroset[i]
 		var/command = macroset[key]
 		winset(src, "[name]-[REF(key)]", "parent=[name];name=[key];command=[command]")
+
+// При смене тела обновляем только макросы Shift для штатного меню BYOND.
+/client/proc/update_byond_context_menu_bindings(force = FALSE)
+	if(!byond_context_menu_macrosets || !prefs?.use_byond_context_menu)
+		return
+	var/menu_on_right_click = isobserver(mob)
+	if(!force && byond_context_menu_on_right_click == menu_on_right_click)
+		return
+	byond_context_menu_on_right_click = menu_on_right_click
+	var/plain_click = menu_on_right_click ? "false" : "true"
+	var/shift_click = menu_on_right_click ? "true" : "false"
+	var/list/shift_macros = list(
+		"Shift" = url_encode(".winset :map.right-click=[shift_click]\nKeyDown Shift"),
+		"Shift+UP" = url_encode(".winset :map.right-click=[plain_click]\nKeyUp Shift"),
+	)
+	for(var/macroset in byond_context_menu_macrosets)
+		apply_macro_set(macroset, shift_macros, clone_set = FALSE)
+	winset(src, "mapwindow.map", "right-click=[("Shift" in keys_held) ? shift_click : plain_click]")
 
 /client/proc/set_hotkeys_preference(datum/preferences/prefs_override = prefs)
 	if(prefs_override.hotkeys)
@@ -170,17 +194,15 @@
 	keybindings_add_movement_repeat_macros(macrosets[SKIN_MACROSET_CLASSIC_HOTKEYS], movement_keys, TRUE)
 	keybindings_add_movement_repeat_macros(macrosets[SKIN_MACROSET_CLASSIC_INPUT], movement_keys, FALSE)
 
-	// Меню BYOND открывает сам клиент. Меняем режим карты сразу при нажатии Shift.
-	if(prefs_override.use_byond_context_menu)
-		for(var/macroset in macrosets)
-			var/list/the_set = macrosets[macroset]
-			the_set["Shift"] = url_encode(".winset :map.right-click=false\nKeyDown Shift")
-			the_set["Shift+UP"] = url_encode(".winset :map.right-click=true\nKeyUp Shift")
-
-	// Lastly, set the actual macros.
+	// Устанавливаем макросы и раскладку штатного меню BYOND для текущего тела.
 	for(var/macroset in macrosets)
 		apply_macro_set(macroset, macrosets[macroset])
-	winset(src, "mapwindow.map", "right-click=true")
+	if(prefs_override.use_byond_context_menu)
+		byond_context_menu_macrosets = prefs_override.hotkeys ? list(SKIN_MACROSET_HOTKEYS) : list(SKIN_MACROSET_CLASSIC_INPUT, SKIN_MACROSET_CLASSIC_HOTKEYS)
+		update_byond_context_menu_bindings(force = TRUE)
+	else
+		byond_context_menu_macrosets = null
+		winset(src, "mapwindow.map", "right-click=true")
 	// Finally, set hotkeys.
 	set_hotkeys_preference(prefs_override)
 

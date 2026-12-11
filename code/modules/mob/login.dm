@@ -83,6 +83,7 @@
 	update_client_colour()
 	update_mouse_pointer()
 	if(client)
+		client.update_byond_context_menu_bindings()
 		client.preload_context_menu()
 		client.view_size?.resetToDefault()
 		if(client.player_details && istype(client.player_details))
