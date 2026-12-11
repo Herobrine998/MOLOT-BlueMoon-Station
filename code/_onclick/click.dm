@@ -29,13 +29,18 @@
 		return
 	if(swallow_right_button_release(params))
 		return
-	// клик мимо открытого меню действий только закрывает его; клик, открывающий меню, сразу открывает новое; ЛКМ по цели меню - см. click_passes()
-	if(active_context_menu)
+	// Shift+ПКМ обрабатывается до сигналов обычного клика, в том числе в мехе.
+	if(active_context_menu || (findtext(params, "shift=1") && findtext(params, "right=1")))
 		var/list/modifiers = params2list(params)
-		var/reopen = right_click_opens_menu(modifiers, A)
-		var/passes = reopen || active_context_menu.click_passes(A, modifiers)
-		close_context_menu(reopen ? "reopen" : "click", A)
-		if(!passes)
+		var/menu_click = is_context_menu_click(modifiers)
+		if(active_context_menu)
+			var/passes = modifiers[RIGHT_CLICK] || active_context_menu.click_passes(A, modifiers)
+			close_context_menu(menu_click ? "reopen" : "click", A)
+			if(!passes)
+				return
+		if(menu_click)
+			if(!context_menu_prefs()?.use_byond_context_menu)
+				open_context_menu(A, params)
 			return
 	if(SEND_SIGNAL(src, COMSIG_MOB_CLICKON, A, params) & COMSIG_MOB_CANCEL_CLICKON)
 		return
@@ -79,10 +84,7 @@
 			return CtrlMiddleClickOn(A)
 		else
 			return MiddleClickOn(A)
-	if(right_click_opens_menu(modifiers, A))
-		open_context_menu(A, params)
-		return
-	if(shift_click_examines(modifiers))
+	if(modifiers[SHIFT_CLICK] && !modifiers[RIGHT_CLICK])
 		return ShiftClickOn(A)
 	if(modifiers["alt"]) // alt and alt-gr (rightalt)
 		return AltClickOn(A)

@@ -32,7 +32,6 @@
 	create_buttons()
 	holder.screen += buttons
 	holder.click_intercept = src
-	holder.refresh_popup_menus()
 	mode.enter_mode(src)
 	RegisterSignal(holder, COMSIG_PARENT_QDELETING, PROC_REF(on_holder_deleted))
 
@@ -45,7 +44,6 @@
 	mode.exit_mode(src)
 	holder.screen -= buttons
 	holder.click_intercept = null
-	holder.refresh_popup_menus()
 	qdel(src)
 
 /datum/buildmode/Destroy()

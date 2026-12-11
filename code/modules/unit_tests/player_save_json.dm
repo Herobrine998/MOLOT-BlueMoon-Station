@@ -301,9 +301,7 @@
 	var/datum/preferences/prefs = new_preferences()
 	prefs.multiz_performance = 1
 	prefs.multiz_parallax = FALSE
-	prefs.right_click_choice = RIGHT_CLICK_MODE_MENU
-	prefs.shift_right_click_choice = RIGHT_CLICK_MODE_NATIVE
-	prefs.right_click_notice_seen = TRUE
+	prefs.use_byond_context_menu = TRUE
 	prefs.context_menu_style = list("theme" = "terminal")
 	TEST_ASSERT(prefs.save_preferences(TRUE, TRUE), "не записаны настройки")
 	prefs.custom_speech_verb_ru = TRUE
@@ -318,9 +316,7 @@
 	prefs.player_save_storage = null
 	prefs.multiz_performance = MULTIZ_PERFORMANCE_DISABLE
 	prefs.multiz_parallax = TRUE
-	prefs.right_click_choice = null
-	prefs.shift_right_click_choice = null
-	prefs.right_click_notice_seen = FALSE
+	prefs.use_byond_context_menu = FALSE
 	prefs.context_menu_style = null
 	prefs.custom_speech_verb_ru = FALSE
 	prefs.features["ass_photo"] = ""
@@ -332,9 +328,7 @@
 	TEST_ASSERT(prefs.load_preferences(TRUE), "не прочитаны настройки JSON")
 	TEST_ASSERT_EQUAL(prefs.multiz_performance, 1, "JSON потерял multiz_performance")
 	TEST_ASSERT_EQUAL(prefs.multiz_parallax, FALSE, "JSON потерял multiz_parallax")
-	TEST_ASSERT_EQUAL(prefs.right_click_choice, RIGHT_CLICK_MODE_MENU, "JSON потерял right_click_mode")
-	TEST_ASSERT_EQUAL(prefs.shift_right_click_choice, RIGHT_CLICK_MODE_NATIVE, "JSON потерял shift_right_click_mode")
-	TEST_ASSERT(prefs.right_click_notice_seen, "JSON потерял right_click_notice_seen")
+	TEST_ASSERT(prefs.use_byond_context_menu, "JSON потерял выбор типа контекстного меню")
 	TEST_ASSERT_EQUAL(prefs.context_menu_option("theme"), "terminal", "JSON потерял context_menu_style")
 	TEST_ASSERT(prefs.load_character(1, TRUE), "не прочитан персонаж JSON")
 	TEST_ASSERT_EQUAL(prefs.custom_speech_verb_ru, TRUE, "JSON потерял custom_speech_verb_ru")

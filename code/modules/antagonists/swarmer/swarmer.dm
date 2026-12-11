@@ -287,12 +287,6 @@
 		return use_swarmer_secondary_interaction(A, TRUE)
 	return ..()
 
-/mob/living/simple_animal/hostile/swarmer/right_click_needs_clicks()
-	return secondary_weapon_hint || ..()
-
-/mob/living/simple_animal/hostile/swarmer/right_click_map_clicks(shift)
-	return (!shift && secondary_weapon_hint) || ..()
-
 /mob/living/simple_animal/hostile/swarmer/proc/fire_secondary_weapon(atom/targeted_atom, params)
 	return
 

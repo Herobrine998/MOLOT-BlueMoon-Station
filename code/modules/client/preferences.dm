@@ -445,12 +445,8 @@ GLOBAL_LIST_EMPTY(preferences_datums)
 	var/widescreenpref = TRUE
 	///Strip menu style
 	var/long_strip_menu = TRUE
-	/// Режим ПКМ, RIGHT_CLICK_MODE_*. null - игрок не выбирал, решает конфиг.
-	var/right_click_choice = null
-	/// Сообщение о режимах ПКМ уже было
-	var/right_click_notice_seen = FALSE
-	/// Что делает Shift+ПКМ, RIGHT_CLICK_MODE_*. null - противоположное ПКМ.
-	var/shift_right_click_choice = null
+	// Тип меню на Shift+ПКМ. ПКМ всегда выполняет действие.
+	var/use_byond_context_menu = FALSE
 	/// Вид меню действий: настройка -> значение, варианты в GLOB.context_menu_style_choices. Нет ключа - по умолчанию.
 	var/list/context_menu_style
 	///What size should pixels be displayed as? 0 is strech to fit

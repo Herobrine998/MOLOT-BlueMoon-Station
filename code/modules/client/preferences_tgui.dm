@@ -151,8 +151,7 @@
 	.["long_strip_menu"] = long_strip_menu
 	.["amplify_department_radio"] = amplify_department_radio
 	.["alt_click_turf_mode"] = alt_click_turf_mode
-	.["right_click_mode"] = right_click_mode()
-	.["shift_right_click_mode"] = shift_right_click_mode()
+	.["use_byond_context_menu"] = use_byond_context_menu
 	var/list/menu_style = list()
 	for(var/key in GLOB.context_menu_style_choices + CONTEXT_MENU_FREE_OPTIONS)
 		menu_style[key] = context_menu_option(key)
@@ -691,11 +690,8 @@
 			save_pref_var("mentor_toggles")
 			return TRUE
 
-		if("set_right_click_mode")
-			parent?.set_right_click_mode(text2num(params["value"]))
-
-		if("set_shift_right_click_mode")
-			parent?.set_shift_right_click_mode(text2num(params["value"]))
+		if("set_context_menu_type")
+			parent?.set_context_menu_type(text2num(params["value"]))
 
 		if("set_context_menu_style")
 			set_context_menu_style(params["key"], params["value"])

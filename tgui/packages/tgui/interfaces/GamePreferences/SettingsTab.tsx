@@ -13,7 +13,7 @@ const BASE_CATEGORIES = [
   { key: 'graphics', label: 'Графика', section: GraphicsSection },
   { key: 'chat', label: 'Чат', section: ChatSection },
   { key: 'gameplay', label: 'Геймплей', section: GameplaySection },
-  { key: 'context_menu', label: 'Меню ПКМ', section: ContextMenuSection },
+  { key: 'context_menu', label: 'Контекстное меню', section: ContextMenuSection },
   { key: 'content', label: 'Контент', section: ContentSection },
 ];
 

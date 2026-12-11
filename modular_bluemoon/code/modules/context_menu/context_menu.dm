@@ -1,139 +1,28 @@
 /mob
-	/// ПКМ по карте приходит кликом (второе действие), меню действий - на Shift+ПКМ. Иначе ПКМ открывает меню BYOND.
-	var/right_click_actions = FALSE
 	var/datum/context_menu/active_context_menu
-	/// ПКМ сейчас зажат как модификатор: ЛКМ при нём - второе действие, а его отпускание не открывает меню
+	// ПКМ зажат как модификатор ЛКМ. Его отпускание пропускаем.
 	var/right_button_chorded = FALSE
-	/// Столько меню действий подряд закрыто без выбора
-	var/context_menu_abandon_streak = 0
-
-/mob/living
-	right_click_actions = TRUE
-
-/mob/living/silicon/ai
-	right_click_actions = FALSE
-
-/mob/living/simple_animal/revenant
-	right_click_actions = FALSE
 
 /client
-	/// Подсказка, как переключить режим ПКМ, уже была в этой сессии
-	var/context_menu_hint_shown = FALSE
-	/// Подсказка про ЛКМ и ПКМ по строкам списка клетки уже была в этой сессии
+	// Подсказка про клики по строкам списка клетки уже показана.
 	var/context_menu_pile_hint_shown = FALSE
-	/// Сообщение про строку смены режима в меню уже было в этой сессии
-	var/context_menu_offer_shown = FALSE
-	/// Макросы клавиши Shift, переключающие right-click карты: клавиша -> команда. null - не нужны.
-	var/list/right_click_macros
 
-/**
- * right-click карты: true - ПКМ приходит кликом, false - открывает меню BYOND (если show_popup_menus).
- * Когда у ПКМ и Shift+ПКМ разное, его переключают макросы Shift и Shift+UP прямо на клиенте, как у tg и Monkestation:
- * сервер о Shift узнаёт позже, чем игрок успевает щёлкнуть.
- */
-/client/proc/update_right_click_mode()
-	winset(src, "mapwindow.map", "right-click=[mob?.right_click_map_clicks(FALSE) ? "true" : "false"]")
-	var/list/macros = mob?.right_click_shift_macros()
-	if(json_encode(macros) != json_encode(right_click_macros))
-		right_click_macros = macros
-		full_macro_assert()
-	refresh_popup_menus()
-	// страница браузерного меню грузится заранее: иначе первый ПКМ за сессию ждёт её загрузки
-	var/menu_control = context_menu_html_control(prefs?.context_menu_style)
-	if(!context_menu_page_sent_at?[menu_control] && mob?.uses_context_menu() && prefs?.context_menu_option("renderer") == "html")
+/client/proc/preload_context_menu()
+	if(!prefs || prefs.use_byond_context_menu || prefs.context_menu_option("renderer") != "html")
+		return
+	var/menu_control = context_menu_html_control(prefs.context_menu_style)
+	if(!context_menu_page_sent_at?[menu_control])
 		addtimer(CALLBACK(src, PROC_REF(send_context_menu_page), menu_control), CONTEXT_MENU_HTML_PAGE_GRACE * 2, TIMER_UNIQUE)
 
-/// Хоть один из жестов ПКМ открывает меню действий
-/mob/proc/uses_context_menu()
-	return right_click_actions && (right_click_mode() == RIGHT_CLICK_MODE_MENU || shift_right_click_mode() == RIGHT_CLICK_MODE_MENU)
+// Используем кнопку, которая вызвала событие. ЛКМ при зажатой ПКМ тоже приходит с right=1.
+/proc/is_context_menu_click(list/modifiers)
+	return modifiers[SHIFT_CLICK] && modifiers[RIGHT_CLICK] && !modifiers[CTRL_CLICK] && !modifiers[ALT_CLICK] && !modifiers[MIDDLE_CLICK] && !modifiers["context_menu"] && (!modifiers["button"] || modifiers["button"] == "right")
 
-/client/proc/refresh_popup_menus()
-	var/wanted = mob ? mob.popup_menus_wanted(click_intercept) : TRUE
-	if(show_popup_menus != wanted)
-		show_popup_menus = wanted
-
-/// Меню BYOND на ПКМ только у тех, кто его выбрал (на ПКМ или на Shift+ПКМ), и только вне боя и мехов.
-/// В билд-моде ПКМ - его настройки и броски. Какой из жестов открывает меню, решает right-click карты.
-/mob/proc/popup_menus_wanted(datum/click_intercept)
-	if(istype(click_intercept, /datum/buildmode) || piloting_mecha())
-		return FALSE
-	if(!right_click_actions)
-		return TRUE
-	if(right_click_needs_clicks())
-		return FALSE
-	return right_click_mode() == RIGHT_CLICK_MODE_NATIVE || shift_right_click_mode() == RIGHT_CLICK_MODE_NATIVE
-
-/// Карта шлёт ПКМ (с Shift или без) кликом, а не меню BYOND. Пилот меха - всегда кликом.
-/mob/proc/right_click_map_clicks(shift)
-	if(piloting_mecha())
-		return TRUE
-	if(!right_click_actions)
-		return FALSE
-	return (shift ? shift_right_click_mode() : right_click_mode()) != RIGHT_CLICK_MODE_NATIVE
-
-/// Макросы Shift и Shift+UP для right-click карты, если у ПКМ и Shift+ПКМ он разный
-/mob/proc/right_click_shift_macros()
-	var/plain = right_click_map_clicks(FALSE)
-	var/shifted = right_click_map_clicks(TRUE)
-	if(plain == shifted)
-		return null
-	return list(
-		"Shift" = "\".winset :map.right-click=[shifted ? "true" : "false"]\"",
-		"Shift+UP" = "\".winset :map.right-click=[plain ? "true" : "false"]\"",
-	)
-
-/mob/proc/right_click_needs_clicks()
-	return SEND_SIGNAL(src, COMSIG_COMBAT_MODE_CHECK, COMBAT_MODE_ACTIVE) || piloting_mecha()
-
-/// ПКМ по цели - толчок: в дизарме он сразу действие, как в бою, а меню по цели остаётся на Shift+ПКМ
-/mob/proc/right_click_shoves(atom/target)
-	return FALSE
-
-/mob/living/carbon/human/right_click_shoves(atom/target)
-	return a_intent == INTENT_DISARM && iscarbon(target) && target != src && !get_active_held_item() && Adjacent(target)
-
-/// Пилот меха, пока мех считает его своим: ПКМ у него - модуль меха, в том числе у ИИ
-/mob/proc/piloting_mecha()
-	var/obj/vehicle/sealed/mecha/mech = loc
-	return ismecha(mech) && mech.is_occupant(src)
-
-/// ПКМ открывает меню или делает второе действие - по настройкам игрока, у ПКМ и Shift+ПКМ они свои.
-/// В комбат-режиме, в мехе и при толчке ПКМ всегда действие. Клики, которые повторяет само меню, всегда действие.
-/mob/proc/right_click_opens_menu(list/modifiers, atom/target)
-	if(!modifiers["right"] || modifiers["ctrl"] || modifiers["alt"] || modifiers["middle"] || modifiers["context_menu"] || !right_click_actions)
-		return FALSE
-	// ЛКМ при зажатом ПКМ приходит с right=1 и button=left: это второе действие, как и раньше
-	if(modifiers["button"] && modifiers["button"] != "right")
-		return FALSE
-	return right_click_gesture(modifiers["shift"], target) == RIGHT_CLICK_MODE_MENU
-
-/**
- * Что делает ПКМ, дошедший до сервера кликом: RIGHT_CLICK_MODE_ACTION, RIGHT_CLICK_MODE_MENU
- * или RIGHT_CLICK_MODE_NATIVE - для Shift+ПКМ это осмотр, как раньше в бою.
- * Меню BYOND сервер открыть не может: такой ПКМ кликом приходит только в бою, в мехе или раньше, чем дошёл Shift.
- */
-/mob/proc/right_click_gesture(shift, atom/target)
-	var/plain = right_click_mode()
-	var/in_combat = right_click_needs_clicks() || right_click_shoves(target)
-	if(!shift)
-		return (!in_combat && plain == RIGHT_CLICK_MODE_MENU) ? RIGHT_CLICK_MODE_MENU : RIGHT_CLICK_MODE_ACTION
-	var/shifted = shift_right_click_mode()
-	// в бою голый ПКМ занят действием, меню остаётся на Shift
-	if(in_combat && plain == RIGHT_CLICK_MODE_MENU)
-		return RIGHT_CLICK_MODE_MENU
-	return shifted
-
-/// Shift+ЛКМ - осмотр. Shift+ПКМ - осмотр, только если на нём меню BYOND, а клик всё же дошёл (в бою, как раньше)
-/mob/proc/shift_click_examines(list/modifiers)
-	return modifiers["shift"] && (!modifiers["right"] || right_click_gesture(TRUE) == RIGHT_CLICK_MODE_NATIVE)
-
-/// Клик посреди перетаскивания не считается, кроме ЛКМ при зажатом ПКМ: когда ПКМ карты приходит кликом,
-/// клиент шлёт его с drag=right, а это второе действие и Ctrl+ПКМ+ЛКМ (положить вещь под курсор, повернуть)
+// Отбрасываем остаточный клик после перетаскивания. ЛКМ при зажатой ПКМ остаётся действием.
 /proc/click_is_drag_leftover(list/modifiers)
 	return modifiers[DRAG] && !(modifiers[DRAG] == "right" && modifiers["button"] == "left")
 
-/// Нажатие и отпускание ПКМ. Автоклик и предметы на зажатие (лучевая винтовка) - только для ЛКМ:
-/// ПКМ теперь доходит до сервера и вне боя, нажатие ПКМ, чтобы открыть меню, не должно целиться и стрелять
+// ПКМ не запускает автоклик и эффекты удержания ЛКМ у предметов.
 /proc/mouse_event_is_right_button(params)
 	return findtext(params, "button=right") != 0
 
@@ -150,169 +39,40 @@
 		right_button_chorded = TRUE
 	return FALSE
 
-/// Как нажать второе действие по цели при текущих настройках
-/mob/proc/right_click_action_hint(atom/target)
-	if(right_click_gesture(FALSE, target) == RIGHT_CLICK_MODE_ACTION && (right_click_mode() != RIGHT_CLICK_MODE_NATIVE || right_click_needs_clicks()))
-		return "ПКМ"
-	if(right_click_gesture(TRUE, target) == RIGHT_CLICK_MODE_ACTION)
-		return "Shift-ПКМ"
-	return "ПКМ в бою"
-
-/// Приставка к ПКМ в скринтипе: «Shift-», если второе действие на Shift+ПКМ, «В бою», если вне боя на ПКМ меню BYOND.
-/// with_modifier - Ctrl+ПКМ и Alt+ПКМ, меню действий они не открывают, а меню BYOND открывают.
-/mob/proc/right_click_screentip_prefix(with_modifier = FALSE, atom/target)
-	if(!right_click_actions)
-		return ""
-	if(with_modifier)
-		return (right_click_mode() == RIGHT_CLICK_MODE_NATIVE && !right_click_needs_clicks()) ? "В бою " : ""
-	switch(right_click_action_hint(target))
-		if("Shift-ПКМ")
-			return "Shift-"
-		if("ПКМ в бою")
-			return "В бою "
-	return ""
-
-/mob/proc/right_click_mode()
-	if(client?.prefs)
-		return client.prefs.right_click_mode()
-	return CONFIG_GET(number/right_click_mode_default)
-
-/mob/proc/shift_right_click_mode()
-	if(client?.prefs)
-		return client.prefs.shift_right_click_mode()
-	return default_shift_right_click_mode(right_click_mode())
-
-/// ПКМ, дошедший кликом, открывает меню только в режиме меню; в режиме BYOND он доходит лишь в бою, и это действие
-/mob/proc/right_click_menu_preferred()
-	return right_click_mode() == RIGHT_CLICK_MODE_MENU
-
-/// Выбор игрока, а если он не выбирал - дефолт сервера: смена дефолта в конфиге доходит до всех, кто не переключал сам
-/datum/preferences/proc/right_click_mode()
-	if(isnull(right_click_choice))
-		return CONFIG_GET(number/right_click_mode_default)
-	return right_click_choice
-
-/// Shift+ПКМ по выбору игрока, а без выбора - противоположное ПКМ: меню и действие меняются местами, меню BYOND остаётся
-/datum/preferences/proc/shift_right_click_mode()
-	if(isnull(shift_right_click_choice))
-		return default_shift_right_click_mode(right_click_mode())
-	return shift_right_click_choice
-
-/proc/default_shift_right_click_mode(plain_mode)
-	switch(plain_mode)
-		if(RIGHT_CLICK_MODE_MENU)
-			return RIGHT_CLICK_MODE_ACTION
-		if(RIGHT_CLICK_MODE_ACTION)
-			return RIGHT_CLICK_MODE_MENU
-	return RIGHT_CLICK_MODE_NATIVE
-
-/datum/preferences/proc/set_right_click_choice(new_mode)
-	if(!(new_mode in list(RIGHT_CLICK_MODE_ACTION, RIGHT_CLICK_MODE_MENU, RIGHT_CLICK_MODE_NATIVE)))
+/datum/preferences/proc/set_context_menu_type(use_byond)
+	if(isnull(use_byond) || !(use_byond in list(FALSE, TRUE)))
 		return FALSE
-	right_click_choice = new_mode
-	save_pref_var("right_click_choice", "right_click_mode")
+	use_byond_context_menu = use_byond
+	save_pref_var("use_byond_context_menu")
 	return TRUE
 
-/datum/preferences/proc/set_shift_right_click_choice(new_mode)
-	if(!(new_mode in list(RIGHT_CLICK_MODE_ACTION, RIGHT_CLICK_MODE_MENU, RIGHT_CLICK_MODE_NATIVE)))
-		return FALSE
-	shift_right_click_choice = new_mode
-	save_pref_var("shift_right_click_choice", "shift_right_click_mode")
-	return TRUE
-
-/client/proc/set_right_click_mode(new_mode, new_shift_mode)
-	if(!prefs?.set_right_click_choice(new_mode))
+/client/proc/set_context_menu_type(use_byond)
+	if(use_byond == prefs?.use_byond_context_menu || !prefs?.set_context_menu_type(use_byond))
 		return
-	if(!isnull(new_shift_mode))
-		prefs.set_shift_right_click_choice(new_shift_mode)
-	GLOB.context_menu_stats.record_change(src, "раскладку", right_click_mode_name(prefs.right_click_mode(), prefs.shift_right_click_mode()))
+	show_popup_menus = prefs.use_byond_context_menu
 	mob?.close_context_menu("settings")
-	update_right_click_mode()
-
-/client/proc/set_shift_right_click_mode(new_mode)
-	if(!prefs?.set_shift_right_click_choice(new_mode))
-		return
-	GLOB.context_menu_stats.record_change(src, "раскладку", right_click_mode_name(prefs.right_click_mode(), prefs.shift_right_click_mode()))
-	mob?.close_context_menu("settings")
-	update_right_click_mode()
+	ensure_keys_set()
+	preload_context_menu()
+	GLOB.context_menu_stats.record_change(src, "тип меню", prefs.use_byond_context_menu ? "меню BYOND" : "меню действий")
 
 /client/verb/toggle_right_click_mode()
 	set category = "OOC"
 	set name = "Режим ПКМ"
-	set desc = "Что делают ПКМ и Shift+ПКМ: меню действий, меню BYOND как раньше или сразу действие"
-	choose_right_click_mode()
+	set desc = "Выбрать контекстное меню для Shift+ПКМ"
+	choose_context_menu_type()
 
-/// Готовые раскладки: название -> list(ПКМ, Shift+ПКМ). Любую другую пару собирают в настройках игры.
-GLOBAL_LIST_INIT(right_click_mode_names, list(
-	"ПКМ - меню действий, Shift+ПКМ - действие" = list(RIGHT_CLICK_MODE_MENU, RIGHT_CLICK_MODE_ACTION),
-	"ПКМ - действие, Shift+ПКМ - меню действий" = list(RIGHT_CLICK_MODE_ACTION, RIGHT_CLICK_MODE_MENU),
-	"ПКМ - действие, Shift+ПКМ - меню BYOND" = list(RIGHT_CLICK_MODE_ACTION, RIGHT_CLICK_MODE_NATIVE),
-	"ПКМ - меню BYOND, Shift+ПКМ - меню действий" = list(RIGHT_CLICK_MODE_NATIVE, RIGHT_CLICK_MODE_MENU),
-	"ПКМ - меню действий, Shift+ПКМ - меню BYOND" = list(RIGHT_CLICK_MODE_MENU, RIGHT_CLICK_MODE_NATIVE),
-	"Меню BYOND, как раньше" = list(RIGHT_CLICK_MODE_NATIVE, RIGHT_CLICK_MODE_NATIVE),
-))
-
-/proc/right_click_action_name(mode)
-	switch(mode)
-		if(RIGHT_CLICK_MODE_ACTION)
-			return "действие"
-		if(RIGHT_CLICK_MODE_MENU)
-			return "меню действий"
-	return "меню BYOND"
-
-/proc/right_click_mode_name(mode, shift_mode)
-	if(isnull(shift_mode))
-		shift_mode = default_shift_right_click_mode(mode)
-	for(var/mode_name in GLOB.right_click_mode_names)
-		var/list/pair = GLOB.right_click_mode_names[mode_name]
-		if(pair[1] == mode && pair[2] == shift_mode)
-			return mode_name
-	return "ПКМ - [right_click_action_name(mode)], Shift+ПКМ - [right_click_action_name(shift_mode)]"
-
-/// Разово, тем, кто режим не выбирал: что теперь делает ПКМ и как вернуть меню BYOND, пока не спросили в OOC
-/datum/preferences/proc/show_right_click_notice()
-	if(right_click_notice_seen || !parent)
-		return
-	right_click_notice_seen = TRUE
-	save_pref_var("right_click_notice_seen")
-	if(!isnull(right_click_choice))
-		return
-	var/text
-	switch(right_click_mode())
-		if(RIGHT_CLICK_MODE_MENU)
-			text = "ПКМ открывает меню действий у курсора: осмотреть, взять, действия интентов, подсказки с хоткеями, другие объекты на клетке. В списке клетки ЛКМ по вещи берёт её, ПКМ по строке - её действия. Shift+ПКМ - второе действие сразу (толкнуть, открыть сумку не снимая, постучать). В комбат-режиме ПКМ - действие, в дизарме ПКМ по человеку рядом - сразу толчок. У призрака второе действие - следовать за целью или перейти на клетку."
-		if(RIGHT_CLICK_MODE_NATIVE)
-			text = "ПКМ открывает меню BYOND, как раньше. Можно включить меню действий у курсора: ПКМ - действия с объектом, Shift+ПКМ - второе действие (толкнуть, открыть сумку не снимая, постучать)."
-		else
-			text = "ПКМ сразу делает второе действие (толкнуть, открыть сумку не снимая, постучать), меню действий - на Shift+ПКМ. У призрака второе действие - следовать за целью или перейти на клетку."
-	to_chat(parent, examine_block(span_notice("<b>Новое на ПКМ.</b> [text]<br>Вернуть меню BYOND, как раньше, или разложить по-своему (например, ПКМ - действие, Shift+ПКМ - меню BYOND) - клик по шапке меню, верб «Режим ПКМ» во вкладке OOC или настройки игры, раздел «Меню ПКМ». Там же шрифт, размер и прозрачность меню.")))
-
-/mob/dead/new_player/Login()
-	. = ..()
-	if(client?.prefs && !client.prefs.right_click_notice_seen)
-		addtimer(CALLBACK(client.prefs, TYPE_PROC_REF(/datum/preferences, show_right_click_notice)), 7 SECONDS)
-
-/client/proc/choose_right_click_mode()
+/client/proc/choose_context_menu_type()
 	if(!prefs)
 		return
-	var/list/options = GLOB.right_click_mode_names.Copy()
-	options += CONTEXT_MENU_SETTINGS_CHOICE
-	var/current = right_click_mode_name(prefs.right_click_mode(), prefs.shift_right_click_mode())
-	var/choice = tgui_input_list(mob, "Действие - второе действие сразу (толкнуть, открыть сумку не снимая, постучать). Меню действий - меню у курсора. Меню BYOND - как раньше. В комбат-режиме и в мехе ПКМ всегда действие, в дизарме ПКМ по человеку рядом - толчок. У призрака второе действие - следовать за целью или перейти на клетку. Сейчас: [current].", "Режим ПКМ", options, (current in options) ? current : null)
-	if(!choice || QDELETED(src))
-		return
-	if(choice == CONTEXT_MENU_SETTINGS_CHOICE)
-		prefs.ui_interact(mob)
-		return
-	var/list/pair = GLOB.right_click_mode_names[choice]
-	if(!pair)
-		return
-	set_right_click_mode(pair[1], pair[2])
-	to_chat(src, span_notice("[right_click_mode_name(prefs.right_click_mode(), prefs.shift_right_click_mode())]. В комбат-режиме и в мехе ПКМ всё равно действует, в дизарме ПКМ по человеку рядом - толчок. Шрифт, размер и прозрачность меню - в настройках игры, раздел «Меню ПКМ»."))
+	var/static/list/options = list("Меню действий", "Меню BYOND")
+	var/current = prefs.use_byond_context_menu ? "Меню BYOND" : "Меню действий"
+	var/choice = tgui_input_list(mob, "ПКМ выполняет второе действие. Какое меню открывать по Shift+ПКМ?", "Контекстное меню", options, current)
+	if(choice && !QDELETED(src))
+		set_context_menu_type(choice == "Меню BYOND")
 
 /mob/proc/open_context_menu(atom/target, params)
 	close_context_menu("reopen")
-	if(QDELETED(target) || !right_click_actions)
+	if(QDELETED(target))
 		return
 	// клик по клетке, которую игрок не видит (за стеной, в темноте, вне обзора), click_catcher передаёт турфу с catcher=1:
 	// меню BYOND там ничего не показывало, и это не должно, иначе список клетки - рентген
@@ -323,13 +83,6 @@ GLOBAL_LIST_INIT(right_click_mode_names, list(
 		QDEL_NULL(active_context_menu)
 		return
 	GLOB.context_menu_stats.record_open(src, params2list(params), active_context_menu.open_kind)
-	// кто выбрал меню сам, знает, как его сменить
-	if(client && !client.context_menu_hint_shown && right_click_menu_preferred() && isnull(client.prefs?.right_click_choice))
-		client.context_menu_hint_shown = TRUE
-		to_chat(src, span_notice("Это меню действий. Чтобы ПКМ сразу действовал или открывал меню BYOND, как раньше, щёлкните по заголовку меню, вербу «Режим ПКМ» во вкладке OOC или выберите в настройках игры. Там же шрифт, размер и прозрачность меню."))
-	else if(client && active_context_menu.mode_offer && !client.context_menu_offer_shown)
-		client.context_menu_offer_shown = TRUE
-		to_chat(src, span_notice("Меню действий [context_menu_abandon_streak] раз подряд закрыто без выбора. Если оно мешает, первая строка меню меняет, что делает ПКМ: сразу действие или меню BYOND, как раньше. Строка пропадёт, как только что-нибудь выберете в меню."))
 	return active_context_menu
 
 /// reason - почему закрыли, для статистики брошенных меню; clicked_atom - по чему был клик, закрывший меню
@@ -339,17 +92,6 @@ GLOBAL_LIST_INIT(right_click_mode_names, list(
 		if(clicked_atom)
 			active_context_menu.closed_on_target = active_context_menu.is_own_atom(clicked_atom)
 		qdel(active_context_menu)
-
-/// Брошенное меню: клик мимо, новое меню, Escape, автозакрытие. Отход, смерть и смена настроек не считаются.
-/mob/proc/note_context_menu_abandon(reason)
-	if(reason in list("click", "reopen", "escape", "auto_close"))
-		context_menu_abandon_streak++
-
-/mob/proc/right_click_mode_chosen()
-	return !isnull(client?.prefs?.right_click_choice)
-
-/mob/proc/context_menu_offers_mode_change()
-	return context_menu_abandon_streak >= CONTEXT_MENU_OFFER_STREAK && !right_click_mode_chosen()
 
 /**
  * Меню действий у курсора.
@@ -372,8 +114,8 @@ GLOBAL_LIST_INIT(right_click_mode_names, list(
 	var/header_text
 	/// Разовые действия другими интентами, их показывает «Интенты…»
 	var/list/datum/context_menu_entry/intent_entries = list()
-	/// Шапка текущей отрисовки: по клику выбор режима ПКМ
-	var/datum/context_menu_entry/mode_choice/header_entry
+	// Шапка текущей отрисовки. По клику можно выбрать тип контекстного меню.
+	var/datum/context_menu_entry/menu_type_choice/header_entry
 	/// Атом, по которому кликнули на самом деле: ему достаются icon-x/icon-y клика
 	var/atom/clicked
 	/// icon-x, icon-y и screen-loc исходного клика
@@ -442,8 +184,6 @@ GLOBAL_LIST_INIT(right_click_mode_names, list(
 	var/closed_on_target = FALSE
 	/// Выбрать нечего, кроме «Осмотреть» и «Указать»: меню не показывается и в статистику не идёт
 	var/empty = FALSE
-	/// Строка «сменить режим ПКМ» первой на каждой странице: меню раз за разом бросают
-	var/datum/context_menu_entry/mode_choice/mode_offer
 	/// Анимация открытия уже была; листание её не повторяет
 	var/opened = FALSE
 	/// Объекты экрана по строкам, шапка первой: строка появляется целиком
@@ -457,8 +197,6 @@ GLOBAL_LIST_INIT(right_click_mode_names, list(
 	clicked = target
 	opened_at = world.time
 	open_kind = context_menu_target_kind(target)
-	if(user.context_menu_offers_mode_change())
-		mode_offer = new /datum/context_menu_entry/mode_choice("ПКМ мешает? Сменить режим", "или клик по шапке", CONTEXT_ENTRY_SERVICE)
 	var/list/modifiers = params2list(params)
 	click_position = list()
 	for(var/key in list("icon-x", "icon-y", "screen-loc"))
@@ -512,7 +250,6 @@ GLOBAL_LIST_INIT(right_click_mode_names, list(
 /datum/context_menu/Destroy()
 	if(user && !chosen && !empty)
 		GLOB.context_menu_stats.record_abandon(user, close_reason || "other", open_kind, (world.time - opened_at) / 10, closed_on_target)
-		user.note_context_menu_abandon(close_reason)
 	if(user)
 		if(user.active_context_menu == src)
 			user.active_context_menu = null
@@ -530,7 +267,6 @@ GLOBAL_LIST_INIT(right_click_mode_names, list(
 	intent_entries = null
 	header_entry = null
 	confirm_entry = null
-	mode_offer = null
 	row_groups = null
 	html_rows = null
 	theme = null
@@ -552,7 +288,7 @@ GLOBAL_LIST_INIT(right_click_mode_names, list(
 	var/client/viewer = user.client
 	if(viewer && pile_click == "take" && isliving(user) && !viewer.context_menu_pile_hint_shown)
 		viewer.context_menu_pile_hint_shown = TRUE
-		to_chat(viewer, span_notice("В списке клетки ЛКМ по вещи берёт её (занята рука - берёт вторая), ПКМ по строке - её действия. Можно вернуть, чтобы ЛКМ открывал действия, - настройки игры, раздел «Меню ПКМ»."))
+		to_chat(viewer, span_notice("В списке клетки ЛКМ по вещи берёт её (занята рука - берёт вторая), ПКМ по строке - её действия. Можно вернуть, чтобы ЛКМ открывал действия, - настройки игры, раздел «Контекстное меню»."))
 	header_text = null
 	entries = list()
 	var/list/same_things = list()
@@ -616,15 +352,15 @@ GLOBAL_LIST_INIT(right_click_mode_names, list(
 		RegisterSignal(target, COMSIG_PARENT_QDELETING, PROC_REF(on_target_deleted))
 
 /datum/context_menu/proc/choose(datum/context_menu_entry/entry)
-	if(!(entry in entries) && entry != page_entry && entry != header_entry && entry != mode_offer)
+	if(!(entry in entries) && entry != page_entry && entry != header_entry)
 		return
-	note_choice(entry == mode_offer ? "mode_offer" : context_menu_entry_kind(entry), entry.name)
-	if(istype(entry, /datum/context_menu_entry/mode_choice))
+	note_choice(context_menu_entry_kind(entry), entry.name)
+	if(istype(entry, /datum/context_menu_entry/menu_type_choice))
 		var/client/chooser_client = user.client
 		chosen = TRUE
 		qdel(src)
 		if(chooser_client)
-			INVOKE_ASYNC(chooser_client, TYPE_PROC_REF(/client, choose_right_click_mode))
+			INVOKE_ASYNC(chooser_client, TYPE_PROC_REF(/client, choose_context_menu_type))
 		return
 	if(istype(entry, /datum/context_menu_entry/intent_list))
 		header_text = "Интенты: [context_menu_name(target.name)]"
@@ -669,7 +405,6 @@ GLOBAL_LIST_INIT(right_click_mode_names, list(
 
 /datum/context_menu/proc/note_choice(kind, name)
 	GLOB.context_menu_stats.record_choice(user, kind, name)
-	user.context_menu_abandon_streak = 0
 
 /// Закрывающий клик пришёлся по тому, по чему открыто меню, или по вещи из его списка клетки
 /datum/context_menu/proc/is_own_atom(atom/thing)
@@ -787,8 +522,6 @@ GLOBAL_LIST_INIT(right_click_mode_names, list(
 /// Пункты, которые есть на каждой странице: «Админ…» не должен уезжать на вторую страницу за действиями
 /datum/context_menu/proc/pinned_entries()
 	. = list()
-	if(mode_offer)
-		. += mode_offer
 	// «Админ…» вверху и так на первой странице
 	if(context_menu_style_option(user?.context_menu_prefs()?.context_menu_style, "admin_pos") == "top")
 		return
@@ -809,18 +542,12 @@ GLOBAL_LIST_INIT(right_click_mode_names, list(
 	var/list/paged = entries - pinned
 	if(page_count() == 1)
 		page_entry = null
-		return arrange_rows(paged, pinned)
+		return paged + pinned
 	var/per_page = rows_per_page() - length(pinned) - 1
 	var/first = (page - 1) * per_page + 1
-	. = arrange_rows(paged.Copy(first, min(first + per_page, length(paged) + 1)), pinned)
+	. = paged.Copy(first, min(first + per_page, length(paged) + 1)) + pinned
 	page_entry = new /datum/context_menu_entry/page("Ещё… ([page]/[page_count()])", "или колесо мыши", CONTEXT_ENTRY_SERVICE)
 	. += page_entry
-
-/// Закреплённые пункты - в конце, кроме предложения сменить режим: оно первым
-/datum/context_menu/proc/arrange_rows(list/paged, list/pinned)
-	if(mode_offer in pinned)
-		return list(mode_offer) + paged + (pinned - mode_offer)
-	return paged + pinned
 
 /// На ходу меню остаётся, пока его объект рядом и на том же уровне
 /datum/context_menu/proc/on_user_moved(datum/source)

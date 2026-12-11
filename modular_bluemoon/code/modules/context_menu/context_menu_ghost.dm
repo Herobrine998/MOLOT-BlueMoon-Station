@@ -1,6 +1,3 @@
-/mob/dead/observer
-	right_click_actions = TRUE
-
 /// Второе действие призрака - то же, что двойной ЛКМ, кроме возврата в тело: следовать за объектом или перейти на клетку
 /mob/dead/observer/proc/ghost_right_click(atom/A)
 	if(ismovable(A) && A != src)
@@ -26,11 +23,6 @@
 	reset_perspective(null)
 	do_observe(target)
 	to_chat(src, span_notice("Теперь вы видите то же, что и [target]. Чтобы вернуться, сделайте шаг или выберите в меню «Перестать смотреть [target.ru_ego()] глазами»."))
-
-/// Как сделать то же без меню: второе действие или двойной ЛКМ
-/mob/dead/observer/proc/ghost_follow_hint()
-	var/hint = right_click_action_hint()
-	return hint == "ПКМ в бою" ? "двойной ЛКМ" : hint
 
 /mob/dead/observer/proc/is_own_body(atom/A)
 	var/mob/body = mind?.current
@@ -110,13 +102,13 @@
 		if(ghost.orbiting?.parent == A)
 			result += new /datum/context_menu_entry/ghost_unfollow("Перестать следовать", null, CONTEXT_ENTRY_CURRENT)
 		else
-			result += new /datum/context_menu_entry/ghost_follow("Следовать", ghost.ghost_follow_hint(), CONTEXT_ENTRY_NORMAL)
+			result += new /datum/context_menu_entry/ghost_follow("Следовать", "ПКМ", CONTEXT_ENTRY_NORMAL)
 	if(ismob(A) && A != ghost)
 		if(ghost.observetarget == A)
 			result += new /datum/context_menu_entry/ghost_stop_observe("Перестать смотреть [A.ru_ego()] глазами", null, CONTEXT_ENTRY_CURRENT)
 		else
 			result += new /datum/context_menu_entry/ghost_observe("Смотреть [A.ru_ego()] глазами", null, CONTEXT_ENTRY_NORMAL)
-	var/datum/context_menu_entry/jump_entry = new /datum/context_menu_entry/ghost_jump("Перейти сюда", isturf(A) ? ghost.ghost_follow_hint() : null, CONTEXT_ENTRY_NORMAL)
+	var/datum/context_menu_entry/jump_entry = new /datum/context_menu_entry/ghost_jump("Перейти сюда", isturf(A) ? "ПКМ" : null, CONTEXT_ENTRY_NORMAL)
 	// голый пол и сам призрак меню не открывают, как и у живых: перейти туда можно и без меню
 	jump_entry.filler = isturf(A) || A == ghost
 	result += jump_entry

@@ -385,18 +385,19 @@ GLOBAL_LIST_INIT(context_menu_behavior_options, list(
 /client/verb/choose_context_menu_preset()
 	set category = "OOC"
 	set name = "Вид меню ПКМ"
-	set desc = "Готовые наборы вида меню действий: тема, шрифт, анимация. Тонкая настройка - в настройках игры, раздел «Меню ПКМ»."
+	set desc = "Готовые наборы вида меню действий: тема, шрифт, анимация. Тонкая настройка - в настройках игры, раздел «Контекстное меню»."
 	if(!prefs)
 		return
 	var/list/options = list()
 	for(var/preset_id in GLOB.context_menu_style_presets)
 		var/list/preset = GLOB.context_menu_style_presets[preset_id]
 		options["[preset["name"]] - [preset["desc"]]"] = preset_id
-	options += CONTEXT_MENU_SETTINGS_CHOICE
-	var/choice = tgui_input_list(mob, "Набор меняет вид меню действий; раскладку ПКМ и поведение (что открывать, клики по списку), если сам их не задаёт, не трогает.", "Вид меню ПКМ", options)
+	var/settings_choice = "Настроить оформление…"
+	options += settings_choice
+	var/choice = tgui_input_list(mob, "Выберите готовый набор оформления меню действий.", "Вид меню ПКМ", options)
 	if(!choice || QDELETED(src))
 		return
-	if(choice == CONTEXT_MENU_SETTINGS_CHOICE)
+	if(choice == settings_choice)
 		prefs.ui_interact(mob)
 		return
 	if(prefs.apply_context_menu_preset(options[choice]))

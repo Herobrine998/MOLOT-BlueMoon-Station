@@ -32,10 +32,7 @@
 		else
 			MiddleClickOn(A)
 		return
-	if(right_click_opens_menu(modifiers, A))
-		open_context_menu(A, params)
-		return
-	if(shift_click_examines(modifiers))
+	if(modifiers[SHIFT_CLICK] && !modifiers[RIGHT_CLICK])
 		ShiftClickOn(A)
 		return
 	if(modifiers["alt"])

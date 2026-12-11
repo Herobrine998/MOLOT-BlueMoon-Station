@@ -20,10 +20,7 @@
 		return ShiftMiddleClickOn(A)
 	if(modifiers["middle"])
 		return MiddleClickOn(A)
-	if(right_click_opens_menu(modifiers, A))
-		open_context_menu(A, params)
-		return
-	if(shift_click_examines(modifiers))
+	if(modifiers[SHIFT_CLICK] && !modifiers[RIGHT_CLICK])
 		return ShiftClickOn(A)
 	if(modifiers["alt"]) // alt and alt-gr (rightalt)
 		return AltClickOn(A)

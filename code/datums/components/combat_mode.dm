@@ -72,7 +72,6 @@
 	mode_flags |= COMBAT_MODE_ACTIVE
 	mode_flags &= ~COMBAT_MODE_INACTIVE
 	SEND_SIGNAL(source, COMSIG_LIVING_COMBAT_ENABLED, forced)
-	source.client?.refresh_popup_menus()
 	if(!silent)
 		var/self_message = forced? span_warning("Ваши мышцы рефлекторно напрягаются!") : span_warning("Вы приняли боевую стойку!")
 		if(visible && (forced || world.time >= combatmessagecooldown))
@@ -112,7 +111,6 @@
 	mode_flags &= ~COMBAT_MODE_ACTIVE
 	mode_flags |= COMBAT_MODE_INACTIVE
 	SEND_SIGNAL(source, COMSIG_LIVING_COMBAT_DISABLED, forced)
-	source.client?.refresh_popup_menus()
 	if(!silent)
 		var/self_message = forced? span_warning("Ваши мышцы вынужденно расслабляются!") : span_warning("Вы расслабляете своё тело.")
 		if(visible)

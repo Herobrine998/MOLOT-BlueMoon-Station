@@ -10,13 +10,18 @@
 	Note that AI have no need for the adjacency proc, and so this proc is a lot cleaner.
 */
 /mob/living/silicon/ai/DblClickOn(var/atom/A, params)
-	if(control_disabled || incapacitated())
+	if(mouse_event_is_right_button(params) || control_disabled || incapacitated())
 		return
 
 	if(ismob(A))
 		ai_actual_track(A)
 	else
 		A.move_camera_by_click()
+
+/mob/living/silicon/ai/open_context_menu(atom/target, params)
+	if(!client || QDELETED(target) || !can_see(target))
+		return
+	return ..()
 
 /mob/living/silicon/ai/ClickOn(var/atom/A, params)
 	if(!can_interact_with(A))

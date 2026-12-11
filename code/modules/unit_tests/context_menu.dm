@@ -1,28 +1,17 @@
-/// Игрок в режиме меню: тесты меню не зависят от дефолта режима в конфиге
-/mob/living/carbon/human/dummy/consistent/context_menu_user
-
-/mob/living/carbon/human/dummy/consistent/context_menu_user/right_click_mode()
-	return RIGHT_CLICK_MODE_MENU
-
 /mob/living/carbon/human/dummy/consistent/context_menu_probe
 	var/right_clicked = FALSE
 	var/shift_clicked = FALSE
 	/// Интент, с которым пришёл последний обычный клик (ловится только при record_clicks)
 	var/seen_intent
 	var/record_clicks = FALSE
-	var/click_mode = RIGHT_CLICK_MODE_MENU
-	/// null - Shift+ПКМ по умолчанию для click_mode
-	var/shift_click_mode
-	var/mode_chosen = FALSE
+	var/datum/preferences/menu_prefs
 
-/mob/living/carbon/human/dummy/consistent/context_menu_probe/right_click_mode()
-	return click_mode
+/mob/living/carbon/human/dummy/consistent/context_menu_probe/context_menu_prefs()
+	return menu_prefs
 
-/mob/living/carbon/human/dummy/consistent/context_menu_probe/shift_right_click_mode()
-	return isnull(shift_click_mode) ? ..() : shift_click_mode
-
-/mob/living/carbon/human/dummy/consistent/context_menu_probe/right_click_mode_chosen()
-	return mode_chosen
+/mob/living/carbon/human/dummy/consistent/context_menu_probe/Destroy()
+	QDEL_NULL(menu_prefs)
+	return ..()
 
 /mob/living/carbon/human/dummy/consistent/context_menu_probe/RightClickOn(atom/A, params)
 	right_clicked = TRUE
@@ -57,77 +46,50 @@
 		if(entry.name == name)
 			return entry
 
-/// В режиме меню ПКМ - меню, Shift+ПКМ - действие; режим действий меняет местами; в бою ПКМ - действие; Shift+ЛКМ - осмотр
+// ПКМ выполняет второе действие, Shift+ПКМ открывает меню, Shift+ЛКМ осматривает.
 /datum/unit_test/context_menu_routing
 
 /datum/unit_test/context_menu_routing/Run()
 	var/mob/living/carbon/human/dummy/consistent/context_menu_probe/user = allocate(/mob/living/carbon/human/dummy/consistent/context_menu_probe)
 	var/mob/living/carbon/human/target = allocate(/mob/living/carbon/human/dummy/consistent, get_step(user, EAST))
-	TEST_ASSERT(!SEND_SIGNAL(user, COMSIG_COMBAT_MODE_CHECK, COMBAT_MODE_ACTIVE), "Игрок в тесте не должен быть в комбат-режиме")
 
-	user.CommonClickOn(target, "right=1")
-	TEST_ASSERT_NOTNULL(user.active_context_menu, "ПКМ в режиме меню не открыл меню")
-	TEST_ASSERT_EQUAL(user.active_context_menu.target, target, "Меню открылось не на цели")
-	TEST_ASSERT(!user.right_clicked, "ПКМ в режиме меню ещё и сделал действие")
+	user.CommonClickOn(target, "right=1;button=right")
+	TEST_ASSERT(user.right_clicked, "ПКМ не выполнил второе действие")
+	TEST_ASSERT_NULL(user.active_context_menu, "ПКМ открыл меню")
 
-	user.CommonClickOn(target, "right=1;shift=1")
-	TEST_ASSERT_NULL(user.active_context_menu, "Клик мимо не закрыл меню")
-	TEST_ASSERT(!user.right_clicked, "Клик, закрывший меню, ещё и выполнил действие")
-	user.CommonClickOn(target, "right=1;shift=1")
-	TEST_ASSERT(user.right_clicked, "Shift+ПКМ в режиме меню не сделал второе действие")
+	user.right_clicked = FALSE
+	user.CommonClickOn(target, "shift=1;right=1;button=right")
+	TEST_ASSERT_EQUAL(user.active_context_menu?.target, target, "Shift+ПКМ не открыл меню по цели")
+	TEST_ASSERT(!user.right_clicked, "Shift+ПКМ выполнил действие")
+
+	user.CommonClickOn(target, "right=1;button=right")
+	TEST_ASSERT_NULL(user.active_context_menu, "ПКМ не закрыл открытое меню")
+	TEST_ASSERT(user.right_clicked, "Открытое меню поглотило второе действие")
 
 	user.CommonClickOn(target, "left=1;shift=1")
 	TEST_ASSERT(user.shift_clicked, "Shift+ЛКМ не осматривает")
 
-	// зажатый ПКМ + ЛКМ: второе действие, отпускание ПКМ после этого ничего не делает
 	user.right_clicked = FALSE
 	user.CommonClickOn(target, "left=1;right=1;button=left")
-	TEST_ASSERT(user.right_clicked, "ЛКМ при зажатом ПКМ не сделал второе действие")
-	TEST_ASSERT_NULL(user.active_context_menu, "ЛКМ при зажатом ПКМ открыл меню")
+	TEST_ASSERT(user.right_clicked, "ЛКМ при зажатой ПКМ не выполнил второе действие")
 	user.right_clicked = FALSE
 	user.CommonClickOn(target, "right=1;button=right")
-	TEST_ASSERT(!user.right_clicked && !user.active_context_menu, "Отпускание зажатого ПКМ что-то сделало")
+	TEST_ASSERT(!user.right_clicked && !user.active_context_menu, "Отпускание зажатой ПКМ выполнило лишнее действие")
 	user.CommonClickOn(target, "right=1;button=right")
-	TEST_ASSERT_NOTNULL(user.active_context_menu, "Следующий ПКМ после комбинации не открыл меню")
-	user.close_context_menu()
+	TEST_ASSERT(user.right_clicked, "Следующий ПКМ после комбинации не выполнил действие")
 
-	user.click_mode = RIGHT_CLICK_MODE_ACTION
-	user.right_clicked = FALSE
-	user.CommonClickOn(target, "right=1")
-	TEST_ASSERT(user.right_clicked, "ПКМ в режиме действий не сделал действие")
-	TEST_ASSERT_NULL(user.active_context_menu, "ПКМ в режиме действий открыл меню")
+	SEND_SIGNAL(user, COMSIG_TOGGLE_COMBAT_MODE)
+	TEST_ASSERT(SEND_SIGNAL(user, COMSIG_COMBAT_MODE_CHECK, COMBAT_MODE_ACTIVE), "Не удалось включить боевую стойку")
 	user.CommonClickOn(target, "right=1;shift=1")
-	TEST_ASSERT_NOTNULL(user.active_context_menu, "Shift+ПКМ в режиме действий не открыл меню")
-	TEST_ASSERT_EQUAL(user.right_click_action_hint(), "ПКМ", "Подсказка действия в режиме действий")
+	TEST_ASSERT_NOTNULL(user.active_context_menu, "В боевой стойке Shift+ПКМ не открыл меню")
 	user.close_context_menu()
-
-	user.click_mode = RIGHT_CLICK_MODE_MENU
-	TEST_ASSERT_EQUAL(user.right_click_action_hint(), "Shift-ПКМ", "Подсказка действия в режиме меню")
 	SEND_SIGNAL(user, COMSIG_TOGGLE_COMBAT_MODE)
-	TEST_ASSERT(SEND_SIGNAL(user, COMSIG_COMBAT_MODE_CHECK, COMBAT_MODE_ACTIVE), "Не удалось включить комбат-режим")
-	user.right_clicked = FALSE
-	user.CommonClickOn(target, "right=1")
-	TEST_ASSERT(user.right_clicked, "ПКМ в комбат-режиме не сделал действие")
-	TEST_ASSERT_NULL(user.active_context_menu, "ПКМ в комбат-режиме открыл меню")
-	SEND_SIGNAL(user, COMSIG_TOGGLE_COMBAT_MODE)
-
-/datum/unit_test/context_menu_right_click_mode
-
-/datum/unit_test/context_menu_right_click_mode/Run()
-	var/mob/living/carbon/human/human_type = /mob/living/carbon/human
-	var/mob/living/silicon/robot/robot_type = /mob/living/silicon/robot
-	var/mob/living/silicon/ai/ai_type = /mob/living/silicon/ai
-	var/mob/dead/observer/ghost_type = /mob/dead/observer
-	TEST_ASSERT(initial(human_type.right_click_actions), "У человека ПКМ должен быть действием")
-	TEST_ASSERT(initial(robot_type.right_click_actions), "У киборга ПКМ должен быть действием")
-	TEST_ASSERT(!initial(ai_type.right_click_actions), "У ИИ ПКМ должен открывать меню BYOND")
-	TEST_ASSERT(initial(ghost_type.right_click_actions), "У призрака ПКМ должен работать по его режиму, как у живого")
 
 /// Меню по человеку: осмотр, текущий интент помечен, остальные интенты - в подменю «Интенты…»; шапка открывает выбор режима
 /datum/unit_test/context_menu_human_entries
 
 /datum/unit_test/context_menu_human_entries/Run()
-	var/mob/living/carbon/human/user = allocate(/mob/living/carbon/human/dummy/consistent/context_menu_user)
+	var/mob/living/carbon/human/user = allocate(/mob/living/carbon/human/dummy/consistent)
 	var/mob/living/carbon/human/target = allocate(/mob/living/carbon/human/dummy/consistent, get_step(user, EAST))
 	user.a_intent = INTENT_HELP
 	var/datum/context_menu/menu = user.open_context_menu(target, "right=1;shift=1")
@@ -245,7 +207,7 @@
 /datum/unit_test/context_menu_tile_pick
 
 /datum/unit_test/context_menu_tile_pick/Run()
-	var/mob/living/carbon/human/user = allocate(/mob/living/carbon/human/dummy/consistent/context_menu_user)
+	var/mob/living/carbon/human/user = allocate(/mob/living/carbon/human/dummy/consistent)
 	var/turf/next_turf = get_step(user, EAST)
 	var/obj/item/pen/pen = allocate(/obj/item/pen, next_turf)
 
@@ -282,26 +244,26 @@
 	TEST_ASSERT_NULL(menu.target, "ПКМ по полу с вещами должен начинаться со списка клетки")
 	user.close_context_menu()
 
-/// ПКМ по клетке, которую игрок не видит (за стеной, в темноте, вне обзора), приходит турфом через click_catcher: меню её не раскрывает
+// Shift+ПКМ через click_catcher не раскрывает содержимое клетки вне обзора.
 /datum/unit_test/context_menu_unseen_tile
 
 /datum/unit_test/context_menu_unseen_tile/Run()
-	var/mob/living/carbon/human/user = allocate(/mob/living/carbon/human/dummy/consistent/context_menu_user)
+	var/mob/living/carbon/human/user = allocate(/mob/living/carbon/human/dummy/consistent)
 	var/turf/hidden_turf = get_step(user, EAST)
 	allocate(/obj/item/pen, hidden_turf)
 	allocate(/mob/living/carbon/human/dummy/consistent, hidden_turf)
-	user.CommonClickOn(hidden_turf, "right=1;button=right;catcher=1")
-	TEST_ASSERT_NULL(user.active_context_menu, "ПКМ по невидимой клетке раскрыл её содержимое")
+	user.CommonClickOn(hidden_turf, "shift=1;right=1;button=right;catcher=1")
+	TEST_ASSERT_NULL(user.active_context_menu, "Shift+ПКМ по невидимой клетке раскрыл её содержимое")
 	TEST_ASSERT_NULL(user.open_context_menu(hidden_turf, "right=1;catcher=1"), "Меню открылось по клику мимо обзора")
-	user.CommonClickOn(hidden_turf, "right=1;button=right")
-	TEST_ASSERT_NOTNULL(user.active_context_menu, "ПКМ по видимой клетке не открыл меню")
+	user.CommonClickOn(hidden_turf, "shift=1;right=1;button=right")
+	TEST_ASSERT_NOTNULL(user.active_context_menu, "Shift+ПКМ по видимой клетке не открыл меню")
 	user.close_context_menu()
 
 /// Имена с \improper и \proper в меню без служебных символов и с целой первой буквой («•ignal Ace DELUXE cartridge», 25.10)
 /datum/unit_test/context_menu_improper_names
 
 /datum/unit_test/context_menu_improper_names/Run()
-	var/mob/living/carbon/human/user = allocate(/mob/living/carbon/human/dummy/consistent/context_menu_user)
+	var/mob/living/carbon/human/user = allocate(/mob/living/carbon/human/dummy/consistent)
 	var/turf/next_turf = get_step(user, EAST)
 	var/obj/item/pen/improper_pen = allocate(/obj/item/pen, next_turf)
 	improper_pen.name = "\improper Signal Ace DELUXE cartridge"
@@ -318,7 +280,7 @@
 /datum/unit_test/context_menu_paging
 
 /datum/unit_test/context_menu_paging/Run()
-	var/mob/living/carbon/human/user = allocate(/mob/living/carbon/human/dummy/consistent/context_menu_user)
+	var/mob/living/carbon/human/user = allocate(/mob/living/carbon/human/dummy/consistent)
 	var/turf/next_turf = get_step(user, EAST)
 	// разные имена, иначе одинаковые ручки свернутся в одну строку
 	for(var/i in 1 to CONTEXT_MENU_MAX_LIST_ROWS + 2)
@@ -430,7 +392,7 @@
 /datum/unit_test/context_menu_item_verbs
 
 /datum/unit_test/context_menu_item_verbs/Run()
-	var/mob/living/carbon/human/user = allocate(/mob/living/carbon/human/dummy/consistent/context_menu_user)
+	var/mob/living/carbon/human/user = allocate(/mob/living/carbon/human/dummy/consistent)
 	var/obj/item/context_menu_test_item/item = allocate(/obj/item/context_menu_test_item)
 	user.put_in_active_hand(item)
 	var/datum/context_menu/menu = user.open_context_menu(item, "right=1;shift=1")
@@ -451,8 +413,6 @@
 	user.CommonClickOn(target, "right=1")
 	TEST_ASSERT(user.right_clicked, "ПКМ в дизарме по человеку рядом не толкнул")
 	TEST_ASSERT_NULL(user.active_context_menu, "ПКМ в дизарме по человеку рядом открыл меню")
-	TEST_ASSERT_EQUAL(user.right_click_action_hint(target), "ПКМ", "Подсказка толчка в дизарме не ПКМ")
-	TEST_ASSERT_EQUAL(user.right_click_screentip_prefix(FALSE, target), "", "Скринтип толчка с лишней приставкой")
 
 	user.right_clicked = FALSE
 	user.CommonClickOn(target, "right=1;shift=1")
@@ -461,28 +421,28 @@
 	user.close_context_menu()
 
 	user.CommonClickOn(far_target, "right=1")
-	TEST_ASSERT_NOTNULL(user.active_context_menu, "ПКМ в дизарме по далёкому человеку не открыл меню")
+	TEST_ASSERT_NULL(user.active_context_menu, "ПКМ в дизарме по далёкому человеку не открыл меню")
 	user.close_context_menu()
 
 	var/obj/item/context_menu_test_item/item = allocate(/obj/item/context_menu_test_item)
 	user.put_in_active_hand(item)
 	user.CommonClickOn(target, "right=1")
-	TEST_ASSERT_NOTNULL(user.active_context_menu, "ПКМ в дизарме с предметом в руке не открыл меню")
+	TEST_ASSERT_NULL(user.active_context_menu, "ПКМ в дизарме с предметом в руке не открыл меню")
 	user.close_context_menu()
 	qdel(item)
 
 	user.a_intent = INTENT_HELP
 	user.right_clicked = FALSE
 	user.CommonClickOn(target, "right=1")
-	TEST_ASSERT_NOTNULL(user.active_context_menu, "ПКМ вне дизарма по человеку не открыл меню")
-	TEST_ASSERT(!user.right_clicked, "ПКМ вне дизарма сделал действие")
+	TEST_ASSERT_NULL(user.active_context_menu, "ПКМ вне дизарма по человеку не открыл меню")
+	TEST_ASSERT(user.right_clicked, "ПКМ вне дизарма не выполнил действие")
 	user.close_context_menu()
 
 /// Частые вербы предметов подписаны по-русски
 /datum/unit_test/context_menu_item_verb_names
 
 /datum/unit_test/context_menu_item_verb_names/Run()
-	var/mob/living/carbon/human/user = allocate(/mob/living/carbon/human/dummy/consistent/context_menu_user)
+	var/mob/living/carbon/human/user = allocate(/mob/living/carbon/human/dummy/consistent)
 	var/obj/item/clothing/under/color/grey/jumpsuit = allocate(/obj/item/clothing/under/color/grey)
 	user.put_in_active_hand(jumpsuit)
 	var/datum/context_menu/menu = user.open_context_menu(jumpsuit, "right=1;shift=1")
@@ -500,7 +460,7 @@
 /datum/unit_test/context_menu_screentip_entries
 
 /datum/unit_test/context_menu_screentip_entries/Run()
-	var/mob/living/carbon/human/user = allocate(/mob/living/carbon/human/dummy/consistent/context_menu_user)
+	var/mob/living/carbon/human/user = allocate(/mob/living/carbon/human/dummy/consistent)
 	var/obj/structure/table/table = allocate(/obj/structure/table, get_step(user, EAST))
 	user.a_intent = INTENT_HELP
 	var/datum/context_menu/menu = user.open_context_menu(table, "right=1;shift=1")
@@ -517,7 +477,7 @@
 /datum/unit_test/context_menu_close_on_move
 
 /datum/unit_test/context_menu_close_on_move/Run()
-	var/mob/living/carbon/human/user = allocate(/mob/living/carbon/human/dummy/consistent/context_menu_user)
+	var/mob/living/carbon/human/user = allocate(/mob/living/carbon/human/dummy/consistent)
 	var/mob/living/carbon/human/target = allocate(/mob/living/carbon/human/dummy/consistent, get_step(user, EAST))
 	var/datum/context_menu/menu = user.open_context_menu(target, "right=1;shift=1")
 	var/list/screen_objects = menu.screen_objects.Copy()
@@ -535,7 +495,7 @@
 /datum/unit_test/context_menu_intent_screentips
 
 /datum/unit_test/context_menu_intent_screentips/Run()
-	var/mob/living/carbon/human/user = allocate(/mob/living/carbon/human/dummy/consistent/context_menu_user)
+	var/mob/living/carbon/human/user = allocate(/mob/living/carbon/human/dummy/consistent)
 	var/mob/living/carbon/human/target = allocate(/mob/living/carbon/human/dummy/consistent, get_step(user, EAST))
 	user.a_intent = INTENT_HELP
 	var/list/context = list()
@@ -556,7 +516,7 @@
 /datum/unit_test/context_menu_give_without_alt_fire
 
 /datum/unit_test/context_menu_give_without_alt_fire/Run()
-	var/mob/living/carbon/human/user = allocate(/mob/living/carbon/human/dummy/consistent/context_menu_user)
+	var/mob/living/carbon/human/user = allocate(/mob/living/carbon/human/dummy/consistent)
 	var/mob/living/carbon/human/target = allocate(/mob/living/carbon/human/dummy/consistent, get_step(user, EAST))
 	var/obj/item/context_menu_test_item/item = allocate(/obj/item/context_menu_test_item)
 	user.put_in_active_hand(item)
@@ -575,7 +535,7 @@
 /datum/unit_test/context_menu_secondary_storage
 
 /datum/unit_test/context_menu_secondary_storage/Run()
-	var/mob/living/carbon/human/user = allocate(/mob/living/carbon/human/dummy/consistent/context_menu_user)
+	var/mob/living/carbon/human/user = allocate(/mob/living/carbon/human/dummy/consistent)
 	var/turf/next_turf = get_step(user, EAST)
 	var/obj/item/storage/backpack/bag = allocate(/obj/item/storage/backpack, next_turf)
 	var/datum/context_menu_storage_probe/probe = allocate(/datum/context_menu_storage_probe)
@@ -594,7 +554,7 @@
 /datum/unit_test/context_menu_secondary_transfer_amount
 
 /datum/unit_test/context_menu_secondary_transfer_amount/Run()
-	var/mob/living/carbon/human/user = allocate(/mob/living/carbon/human/dummy/consistent/context_menu_user)
+	var/mob/living/carbon/human/user = allocate(/mob/living/carbon/human/dummy/consistent)
 	var/obj/item/reagent_containers/glass/beaker/beaker = allocate(/obj/item/reagent_containers/glass/beaker)
 	user.put_in_active_hand(beaker)
 	var/list/amounts = beaker.possible_transfer_amounts
@@ -608,7 +568,7 @@
 /datum/unit_test/context_menu_secondary_clothing_and_tank
 
 /datum/unit_test/context_menu_secondary_clothing_and_tank/Run()
-	var/mob/living/carbon/human/user = allocate(/mob/living/carbon/human/dummy/consistent/context_menu_user)
+	var/mob/living/carbon/human/user = allocate(/mob/living/carbon/human/dummy/consistent)
 	var/obj/item/clothing/under/color/grey/uniform = allocate(/obj/item/clothing/under/color/grey)
 	TEST_ASSERT(user.equip_to_slot_if_possible(uniform, ITEM_SLOT_ICLOTHING), "Не удалось надеть комбинезон")
 	var/was_adjusted = uniform.adjusted
@@ -627,7 +587,7 @@
 /datum/unit_test/context_menu_secondary_door_knock
 
 /datum/unit_test/context_menu_secondary_door_knock/Run()
-	var/mob/living/carbon/human/user = allocate(/mob/living/carbon/human/dummy/consistent/context_menu_user)
+	var/mob/living/carbon/human/user = allocate(/mob/living/carbon/human/dummy/consistent)
 	var/obj/machinery/door/airlock/public/door = allocate(/obj/machinery/door/airlock/public, get_step(user, EAST))
 	TEST_ASSERT(door.density, "Шлюз в тесте должен быть закрыт")
 	user.CommonClickOn(door, "right=1;shift=1")
@@ -649,7 +609,7 @@
 /datum/unit_test/context_menu_secondary_held_item
 
 /datum/unit_test/context_menu_secondary_held_item/Run()
-	var/mob/living/carbon/human/user = allocate(/mob/living/carbon/human/dummy/consistent/context_menu_user)
+	var/mob/living/carbon/human/user = allocate(/mob/living/carbon/human/dummy/consistent)
 	var/mob/living/carbon/human/near = allocate(/mob/living/carbon/human/dummy/consistent, get_step(user, EAST))
 	var/mob/living/carbon/human/far = allocate(/mob/living/carbon/human/dummy/consistent, locate(user.x + 3, user.y, user.z))
 	user.a_intent = INTENT_HELP
@@ -685,7 +645,7 @@
 /datum/unit_test/context_menu_secondary_structures
 
 /datum/unit_test/context_menu_secondary_structures/Run()
-	var/mob/living/carbon/human/user = allocate(/mob/living/carbon/human/dummy/consistent/context_menu_user)
+	var/mob/living/carbon/human/user = allocate(/mob/living/carbon/human/dummy/consistent)
 	var/turf/next_turf = get_step(user, EAST)
 	var/obj/structure/chair/chair = allocate(/obj/structure/chair, next_turf)
 	var/mob/living/carbon/human/sitter = allocate(/mob/living/carbon/human/dummy/consistent, next_turf)
@@ -710,31 +670,7 @@
 	menu.choose(rotate)
 	TEST_ASSERT(barricade.dir != old_dir, "Пункт меню не повернул баррикаду")
 
-/// Режим ПКМ, который игрок не выбирал, берётся из конфига (без конфига - меню действий); выбранный - нет
-/datum/unit_test/context_menu_default_from_config
-	var/old_default
-
-/datum/unit_test/context_menu_default_from_config/Run()
-	old_default = CONFIG_GET(number/right_click_mode_default)
-	var/datum/config_entry/number/right_click_mode_default/entry_type = /datum/config_entry/number/right_click_mode_default
-	TEST_ASSERT_EQUAL(initial(entry_type.default), RIGHT_CLICK_MODE_MENU, "Без конфига ПКМ должен открывать меню действий")
-	var/datum/preferences/prefs = new
-	TEST_ASSERT_NULL(prefs.right_click_choice, "Новый игрок уже с выбранным режимом ПКМ")
-	for(var/mode in list(RIGHT_CLICK_MODE_ACTION, RIGHT_CLICK_MODE_MENU, RIGHT_CLICK_MODE_NATIVE))
-		CONFIG_SET(number/right_click_mode_default, mode)
-		TEST_ASSERT_EQUAL(prefs.right_click_mode(), mode, "Дефолт из конфига не дошёл до невыбравшего")
-	TEST_ASSERT(prefs.set_right_click_choice(RIGHT_CLICK_MODE_MENU), "Выбор режима не принят")
-	CONFIG_SET(number/right_click_mode_default, RIGHT_CLICK_MODE_ACTION)
-	TEST_ASSERT_EQUAL(prefs.right_click_mode(), RIGHT_CLICK_MODE_MENU, "Дефолт конфига перебил выбор игрока")
-	TEST_ASSERT(!prefs.set_right_click_choice(5), "Принят несуществующий режим")
-	TEST_ASSERT_EQUAL(prefs.right_click_choice, RIGHT_CLICK_MODE_MENU, "Несуществующий режим затёр выбор")
-	qdel(prefs)
-
-/datum/unit_test/context_menu_default_from_config/Destroy()
-	CONFIG_SET(number/right_click_mode_default, old_default)
-	return ..()
-
-/// Выбор режима ПКМ переживает сохранение, а ключ right_click_menu, который тест-мерж писал всем подряд, не читается
+// Выбор типа контекстного меню переносится из старой раскладки и переживает сохранение.
 /datum/unit_test/context_menu_mode_saving
 	var/datum/preferences/prefs
 
@@ -754,77 +690,40 @@
 	TEST_ASSERT(prefs.save_preferences(TRUE, TRUE), "Корень настроек не записан")
 	sleep(1)
 	TEST_ASSERT(prefs.load_preferences(TRUE), "Настройки не прочитаны")
-	// sanitize_integer(null, ..., null) отдавал 0: всем невыбравшим доставалось «сразу действие» (10602)
-	TEST_ASSERT_NULL(prefs.right_click_choice, "Невыбравший после загрузки получил режим ПКМ")
+	TEST_ASSERT(!prefs.use_byond_context_menu, "По умолчанию ожидается меню действий")
 	var/savefile/old_save = prefs.open_player_save()
-	WRITE_FILE(old_save["right_click_menu"], RIGHT_CLICK_MODE_ACTION)
-	TEST_ASSERT(prefs.commit_player_save(old_save), "Старый ключ не записан")
+	old_save.dir.Remove("use_byond_context_menu")
+	WRITE_FILE(old_save["version"], 93)
+	WRITE_FILE(old_save["right_click_mode"], 1)
+	WRITE_FILE(old_save["shift_right_click_mode"], 2)
+	TEST_ASSERT(prefs.commit_player_save(old_save), "Старая раскладка не записана")
 	old_save = null
 	sleep(1)
-	TEST_ASSERT(prefs.load_preferences(TRUE), "Настройки со старым ключом не прочитаны")
-	TEST_ASSERT_NULL(prefs.right_click_choice, "Старый ключ right_click_menu прочитан как выбор игрока")
+	TEST_ASSERT(prefs.load_preferences(TRUE), "Старые настройки не прочитаны")
+	TEST_ASSERT(prefs.use_byond_context_menu, "При миграции потерян выбор меню BYOND на Shift+ПКМ")
 
-	TEST_ASSERT(prefs.set_right_click_choice(RIGHT_CLICK_MODE_MENU), "Выбор режима не принят")
+	TEST_ASSERT(!prefs.set_context_menu_type(5), "Принят неизвестный тип меню")
+	TEST_ASSERT(prefs.set_context_menu_type(FALSE), "Выбор меню действий не принят")
 	prefs.flush_single_prefs()
 	sleep(1)
-	var/savefile/readback = prefs.open_player_save()
-	var/written
-	READ_FILE(readback["right_click_mode"], written)
-	readback = null
-	TEST_ASSERT_EQUAL(written, RIGHT_CLICK_MODE_MENU, "Выбор режима не записан под ключом right_click_mode")
-	prefs.right_click_choice = null
-	TEST_ASSERT(prefs.load_preferences(TRUE), "Настройки с выбором не прочитаны")
-	TEST_ASSERT_EQUAL(prefs.right_click_choice, RIGHT_CLICK_MODE_MENU, "Выбор режима не пережил сохранение")
+	prefs.use_byond_context_menu = TRUE
+	TEST_ASSERT(prefs.load_preferences(TRUE), "Новый выбор меню не прочитан")
+	TEST_ASSERT(!prefs.use_byond_context_menu, "Старая раскладка перезаписала новый выбор меню")
 
-	TEST_ASSERT(!prefs.right_click_notice_seen, "Санити: сообщение о режимах ПКМ ещё не показывалось")
-	prefs.right_click_notice_seen = TRUE
-	TEST_ASSERT(prefs.save_preferences(TRUE, TRUE), "Настройки с показанным сообщением не записаны")
-	sleep(1)
-	prefs.right_click_notice_seen = FALSE
-	TEST_ASSERT(prefs.load_preferences(TRUE), "Настройки с показанным сообщением не прочитаны")
-	TEST_ASSERT(prefs.right_click_notice_seen, "Сообщение о режимах ПКМ покажется снова")
-
-/// Режим «меню BYOND», как раньше: дошедший ПКМ (в бою) - действие, Shift+ПКМ - осмотр, меню действий нет
+// Если Shift+ПКМ дошёл до сервера при выборе меню BYOND, он не должен выполнять игровые действия.
 /datum/unit_test/context_menu_native_mode
 
 /datum/unit_test/context_menu_native_mode/Run()
 	var/mob/living/carbon/human/dummy/consistent/context_menu_probe/user = allocate(/mob/living/carbon/human/dummy/consistent/context_menu_probe)
 	var/mob/living/carbon/human/target = allocate(/mob/living/carbon/human/dummy/consistent, get_step(user, EAST))
-	user.click_mode = RIGHT_CLICK_MODE_NATIVE
-	TEST_ASSERT_EQUAL(user.right_click_action_hint(), "ПКМ в бою", "Вне боя второе действие в режиме BYOND доступно только в бою")
-	SEND_SIGNAL(user, COMSIG_TOGGLE_COMBAT_MODE)
-	TEST_ASSERT(user.right_click_needs_clicks(), "В комбат-режиме ПКМ должен приходить кликом")
-	TEST_ASSERT_EQUAL(user.right_click_action_hint(), "ПКМ", "В бою второе действие - на ПКМ")
+	user.menu_prefs = new
+	user.menu_prefs.use_byond_context_menu = TRUE
 	user.CommonClickOn(target, "right=1")
-	TEST_ASSERT(user.right_clicked, "ПКМ в бою в режиме BYOND не сделал действие")
-	TEST_ASSERT_NULL(user.active_context_menu, "ПКМ в бою в режиме BYOND открыл меню действий")
+	TEST_ASSERT(user.right_clicked, "Выбор меню BYOND поглотил обычный ПКМ")
 	user.right_clicked = FALSE
 	user.CommonClickOn(target, "right=1;shift=1")
-	TEST_ASSERT(user.shift_clicked, "Shift+ПКМ в бою в режиме BYOND не осматривает, как раньше")
-	TEST_ASSERT(!user.right_clicked, "Shift+ПКМ в бою в режиме BYOND сделал второе действие")
-	TEST_ASSERT_NULL(user.active_context_menu, "Shift+ПКМ в бою в режиме BYOND открыл меню действий")
-	SEND_SIGNAL(user, COMSIG_TOGGLE_COMBAT_MODE)
-	TEST_ASSERT(!user.right_click_needs_clicks(), "Вне боя и меха ПКМ в режиме BYOND - меню BYOND")
-
-/// Скринтип называет ту кнопку, на которой второе действие у этого игрока
-/datum/unit_test/context_menu_screentip_prefix
-
-/datum/unit_test/context_menu_screentip_prefix/Run()
-	var/mob/living/carbon/human/dummy/consistent/context_menu_probe/user = allocate(/mob/living/carbon/human/dummy/consistent/context_menu_probe)
-	user.click_mode = RIGHT_CLICK_MODE_MENU
-	TEST_ASSERT_EQUAL(user.right_click_screentip_prefix(), "Shift-", "В режиме меню второе действие не подписано Shift+ПКМ")
-	TEST_ASSERT_EQUAL(user.right_click_screentip_prefix(TRUE), "", "Ctrl+ПКМ меню не открывает, приставка не нужна")
-	var/list/context = list(SCREENTIP_CONTEXT_RMB = list(INTENT_ANY = "Открыть"))
-	var/line = build_context(context, SCREENTIP_CONTEXT_RMB, FALSE, user.right_click_screentip_prefix())
-	TEST_ASSERT_EQUAL(findtext(line, "Shift-"), 1, "Приставка не попала в начало подписи: [line]")
-	user.click_mode = RIGHT_CLICK_MODE_ACTION
-	TEST_ASSERT_EQUAL(user.right_click_screentip_prefix(), "", "В режиме действий второе действие на голом ПКМ")
-	user.click_mode = RIGHT_CLICK_MODE_NATIVE
-	TEST_ASSERT_EQUAL(user.right_click_screentip_prefix(), "В бою ", "В режиме BYOND вне боя ПКМ - меню BYOND, а не действие")
-	TEST_ASSERT_EQUAL(user.right_click_screentip_prefix(TRUE), "В бою ", "В режиме BYOND вне боя Ctrl+ПКМ - меню BYOND")
-	SEND_SIGNAL(user, COMSIG_TOGGLE_COMBAT_MODE)
-	TEST_ASSERT_EQUAL(user.right_click_screentip_prefix(), "", "В бою в режиме BYOND второе действие на голом ПКМ")
-	SEND_SIGNAL(user, COMSIG_TOGGLE_COMBAT_MODE)
+	TEST_ASSERT(!user.right_clicked && !user.shift_clicked, "Shift+ПКМ с меню BYOND выполнил игровое действие")
+	TEST_ASSERT_NULL(user.active_context_menu, "При выборе меню BYOND открылось меню действий")
 
 /// Админ-вербы меню BYOND попадают в «Админ…» только по подходящим атомам и только выданные
 /datum/unit_test/context_menu_admin_verbs
@@ -843,7 +742,7 @@
 	TEST_ASSERT(!length(context_menu_admin_verbs_for(obj_target, list(/client/proc/smite))), "Smite по предмету")
 	TEST_ASSERT(context_menu_admin_verbs_for(obj_target, list(/client/proc/cmd_admin_delete)) ~= list(/client/proc/cmd_admin_delete), "Нет Delete по предмету")
 
-/// Пилоту меха ПКМ - модуль меха, а не меню; после высадки, ещё внутри меха, ПКМ снова по настройке
+// В мехе работают второе действие по ПКМ и меню по Shift+ПКМ.
 /datum/unit_test/context_menu_mecha_pilot
 
 /datum/unit_test/context_menu_mecha_pilot/Run()
@@ -852,124 +751,40 @@
 	var/obj/item/pen/target = allocate(/obj/item/pen, get_step(mech, EAST))
 	pilot.forceMove(mech)
 	mech.add_occupant(pilot)
-	TEST_ASSERT(pilot.piloting_mecha(), "Посаженный в мех не считается пилотом")
-	TEST_ASSERT(pilot.right_click_needs_clicks(), "В мехе ПКМ должен приходить кликом")
 	pilot.CommonClickOn(target, "right=1")
 	TEST_ASSERT_NULL(pilot.active_context_menu, "ПКМ пилота открыл меню действий вместо модуля меха")
 	TEST_ASSERT(pilot.right_clicked, "ПКМ пилота не дошёл как действие")
+	pilot.right_clicked = FALSE
+	pilot.CommonClickOn(target, "shift=1;right=1")
+	TEST_ASSERT_EQUAL(pilot.active_context_menu?.target, target, "Shift+ПКМ пилота не открыл меню по цели")
+	TEST_ASSERT(!pilot.right_clicked, "Shift+ПКМ пилота дошёл до игрового действия")
+	pilot.close_context_menu()
 	mech.remove_occupant(pilot)
 	TEST_ASSERT_EQUAL(pilot.loc, mech, "Санити: remove_occupant не двигает моба")
-	TEST_ASSERT(!pilot.piloting_mecha(), "Высаженный пилот всё ещё считается пилотом")
-	TEST_ASSERT(pilot.right_click_opens_menu(list("right" = 1)), "После высадки ПКМ не вернулся к меню")
 	pilot.forceMove(run_loc_floor_bottom_left)
 
-/// Shift+ПКМ киборга в режиме меню - второе действие, а не Shift-клик (у шлюза это открыть дверь); в режиме BYOND - Shift-клик, как раньше
+// Shift+ПКМ киборга открывает меню, Shift+ЛКМ остаётся штатным Shift-кликом.
 /datum/unit_test/context_menu_cyborg_shift_right_click
-	var/old_default
 	var/shift_clicked = FALSE
 
 /datum/unit_test/context_menu_cyborg_shift_right_click/Run()
-	old_default = CONFIG_GET(number/right_click_mode_default)
-	CONFIG_SET(number/right_click_mode_default, RIGHT_CLICK_MODE_MENU)
 	var/mob/living/silicon/robot/borg = allocate(/mob/living/silicon/robot)
 	var/obj/item/pen/target = allocate(/obj/item/pen, get_step(borg, EAST))
 	RegisterSignal(target, COMSIG_CLICK_SHIFT, PROC_REF(on_shift_click))
 	borg.CommonClickOn(target, "right=1;shift=1")
 	TEST_ASSERT(!shift_clicked, "Shift+ПКМ киборга ушёл в Shift-клик")
-	TEST_ASSERT_NULL(borg.active_context_menu, "Shift+ПКМ киборга в режиме меню открыл меню")
+	TEST_ASSERT_NOTNULL(borg.active_context_menu, "Shift+ПКМ киборга не открыл меню")
+	borg.close_context_menu()
 	borg.CommonClickOn(target, "left=1;shift=1")
 	TEST_ASSERT(shift_clicked, "Shift+ЛКМ киборга перестал быть Shift-кликом")
 	borg.CommonClickOn(target, "right=1")
-	TEST_ASSERT_NOTNULL(borg.active_context_menu, "ПКМ киборга в режиме меню не открыл меню")
-	borg.close_context_menu()
-
-	CONFIG_SET(number/right_click_mode_default, RIGHT_CLICK_MODE_NATIVE)
-	shift_clicked = FALSE
-	borg.CommonClickOn(target, "right=1;shift=1")
-	TEST_ASSERT(shift_clicked, "Shift+ПКМ киборга в режиме BYOND перестал быть Shift-кликом")
-	TEST_ASSERT_NULL(borg.active_context_menu, "Shift+ПКМ киборга в режиме BYOND открыл меню")
+	TEST_ASSERT_NULL(borg.active_context_menu, "ПКМ киборга открыл меню")
 
 /datum/unit_test/context_menu_cyborg_shift_right_click/proc/on_shift_click(datum/source)
 	SIGNAL_HANDLER
 	shift_clicked = TRUE
 
-/datum/unit_test/context_menu_cyborg_shift_right_click/Destroy()
-	CONFIG_SET(number/right_click_mode_default, old_default)
-	return ..()
-
-/// Билд-мод без клиента: только чтобы click_intercept был билд-модом
-/datum/buildmode/context_menu_stub
-
-/datum/buildmode/context_menu_stub/New()
-	return
-
-/// В билд-моде ПКМ уходит в его кнопки и броски: меню BYOND не возвращается ни у призрака, ни в режиме BYOND, пока билд-мод включён
-/datum/unit_test/context_menu_buildmode_popup
-
-/datum/unit_test/context_menu_buildmode_popup/Run()
-	var/mob/dead/observer/context_menu_probe/ghost = allocate(/mob/dead/observer/context_menu_probe)
-	ghost.click_mode = RIGHT_CLICK_MODE_NATIVE
-	var/mob/living/carbon/human/dummy/consistent/context_menu_probe/user = allocate(/mob/living/carbon/human/dummy/consistent/context_menu_probe)
-	user.click_mode = RIGHT_CLICK_MODE_NATIVE
-	var/datum/buildmode/context_menu_stub/buildmode = new
-	TEST_ASSERT(ghost.popup_menus_wanted(null), "Призраку вне билд-мода не показывается меню BYOND")
-	TEST_ASSERT(!ghost.popup_menus_wanted(buildmode), "Призраку в билд-моде ПКМ открывает меню BYOND вместо кнопок билд-мода")
-	TEST_ASSERT(user.popup_menus_wanted(null), "В режиме BYOND вне боя не показывается меню BYOND")
-	TEST_ASSERT(!user.popup_menus_wanted(buildmode), "В режиме BYOND в билд-моде ПКМ открывает меню BYOND")
-
-/// Shift+ПКМ настраивается отдельно: ПКМ - действие, Shift+ПКМ - меню BYOND; ПКМ - меню BYOND, Shift+ПКМ - меню действий
-/datum/unit_test/context_menu_shift_mode
-
-/datum/unit_test/context_menu_shift_mode/Run()
-	var/mob/living/carbon/human/dummy/consistent/context_menu_probe/user = allocate(/mob/living/carbon/human/dummy/consistent/context_menu_probe)
-	var/obj/item/pen/target = allocate(/obj/item/pen, get_step(user, EAST))
-	// без своей настройки Shift+ПКМ - противоположное ПКМ, меню BYOND остаётся меню BYOND
-	TEST_ASSERT_EQUAL(default_shift_right_click_mode(RIGHT_CLICK_MODE_MENU), RIGHT_CLICK_MODE_ACTION, "Shift+ПКМ по умолчанию в режиме меню")
-	TEST_ASSERT_EQUAL(default_shift_right_click_mode(RIGHT_CLICK_MODE_ACTION), RIGHT_CLICK_MODE_MENU, "Shift+ПКМ по умолчанию в режиме действий")
-	TEST_ASSERT_EQUAL(default_shift_right_click_mode(RIGHT_CLICK_MODE_NATIVE), RIGHT_CLICK_MODE_NATIVE, "Shift+ПКМ по умолчанию в режиме BYOND")
-
-	user.click_mode = RIGHT_CLICK_MODE_ACTION
-	user.shift_click_mode = RIGHT_CLICK_MODE_NATIVE
-	TEST_ASSERT(user.popup_menus_wanted(null), "Меню BYOND на Shift+ПКМ выключено")
-	TEST_ASSERT(user.right_click_map_clicks(FALSE), "ПКМ-действие не приходит кликом")
-	TEST_ASSERT(!user.right_click_map_clicks(TRUE), "Shift+ПКМ при меню BYOND приходит кликом")
-	var/list/macros = user.right_click_shift_macros()
-	TEST_ASSERT_EQUAL(macros?["Shift"], "\".winset :map.right-click=false\"", "Shift не включает меню BYOND на карте")
-	TEST_ASSERT_EQUAL(macros?["Shift+UP"], "\".winset :map.right-click=true\"", "Отпущенный Shift не возвращает клики")
-	user.CommonClickOn(target, "right=1")
-	TEST_ASSERT(user.right_clicked, "ПКМ не сделал действие")
-	TEST_ASSERT_NULL(user.active_context_menu, "ПКМ открыл меню действий")
-	user.right_clicked = FALSE
-	// клик дошёл раньше, чем сервер узнал про Shift: это не действие и не меню действий, а осмотр, как раньше
-	user.CommonClickOn(target, "right=1;shift=1")
-	TEST_ASSERT(!user.right_clicked && !user.active_context_menu, "Shift+ПКМ при меню BYOND сделал действие или открыл меню действий")
-	TEST_ASSERT(user.shift_clicked, "Дошедший Shift+ПКМ при меню BYOND не осмотрел")
-	TEST_ASSERT_EQUAL(user.right_click_action_hint(), "ПКМ", "Подсказка второго действия")
-	TEST_ASSERT_EQUAL(right_click_mode_name(RIGHT_CLICK_MODE_ACTION, RIGHT_CLICK_MODE_NATIVE), "ПКМ - действие, Shift+ПКМ - меню BYOND", "Название раскладки")
-
-	user.click_mode = RIGHT_CLICK_MODE_NATIVE
-	user.shift_click_mode = RIGHT_CLICK_MODE_MENU
-	TEST_ASSERT(user.popup_menus_wanted(null), "При ПКМ - меню BYOND оно выключено")
-	TEST_ASSERT(!user.right_click_map_clicks(FALSE), "ПКМ при меню BYOND приходит кликом")
-	TEST_ASSERT(user.right_click_map_clicks(TRUE), "Shift+ПКМ при меню действий не приходит кликом")
-	user.shift_click_mode = RIGHT_CLICK_MODE_NATIVE
-	TEST_ASSERT_NULL(user.right_click_shift_macros(), "Макросы Shift там, где ПКМ и Shift+ПКМ одинаковы")
-	user.shift_click_mode = RIGHT_CLICK_MODE_MENU
-	user.CommonClickOn(target, "right=1;shift=1")
-	TEST_ASSERT_NOTNULL(user.active_context_menu, "Shift+ПКМ не открыл меню действий")
-	user.close_context_menu()
-	TEST_ASSERT_EQUAL(user.right_click_action_hint(), "ПКМ в бою", "Второе действие вне боя недоступно")
-	SEND_SIGNAL(user, COMSIG_TOGGLE_COMBAT_MODE)
-	TEST_ASSERT(!user.popup_menus_wanted(null), "В бою включено меню BYOND")
-	user.right_clicked = FALSE
-	user.CommonClickOn(target, "right=1")
-	TEST_ASSERT(user.right_clicked, "ПКМ в бою не сделал действие")
-	user.CommonClickOn(target, "right=1;shift=1")
-	TEST_ASSERT_NOTNULL(user.active_context_menu, "Shift+ПКМ в бою не открыл меню действий")
-	user.close_context_menu()
-	SEND_SIGNAL(user, COMSIG_TOGGLE_COMBAT_MODE)
-
-/// Shift+ПКМ сохраняется отдельным ключом, вид меню - одним списком; мусор в сейве не проходит
+// Оформление меню сохраняется одним списком. Неизвестные значения отбрасываются при загрузке.
 /datum/unit_test/context_menu_style_saving
 	var/datum/preferences/prefs
 
@@ -989,7 +804,6 @@
 	TEST_ASSERT(prefs.save_preferences(TRUE, TRUE), "Корень настроек не записан")
 	sleep(1)
 	TEST_ASSERT(prefs.load_preferences(TRUE), "Настройки не прочитаны")
-	TEST_ASSERT_NULL(prefs.shift_right_click_choice, "Невыбравший получил свой Shift+ПКМ")
 	for(var/key in GLOB.context_menu_style_choices)
 		TEST_ASSERT_EQUAL(prefs.context_menu_option(key), GLOB.context_menu_style_choices[key][1], "[key] по умолчанию не первый вариант")
 	TEST_ASSERT_EQUAL(prefs.context_menu_option("font"), "segoe", "Шрифт по умолчанию не Segoe UI")
@@ -997,8 +811,6 @@
 	TEST_ASSERT_EQUAL(prefs.context_menu_option("renderer"), "html", "По умолчанию меню не окном")
 	TEST_ASSERT_EQUAL(prefs.context_menu_option("opacity"), CONTEXT_MENU_OPACITY_DEFAULT, "Непрозрачность по умолчанию")
 
-	TEST_ASSERT(prefs.set_shift_right_click_choice(RIGHT_CLICK_MODE_NATIVE), "Shift+ПКМ не принят")
-	TEST_ASSERT(!prefs.set_shift_right_click_choice(7), "Принят несуществующий Shift+ПКМ")
 	TEST_ASSERT(prefs.set_context_menu_style("font", "pixel"), "Шрифт не принят")
 	TEST_ASSERT(prefs.set_context_menu_style("theme", "terminal"), "Тема не принята")
 	TEST_ASSERT(!prefs.set_context_menu_style("theme", "comic"), "Принята несуществующая тема")
@@ -1011,10 +823,8 @@
 	TEST_ASSERT(!prefs.set_context_menu_style("nonsense", 1), "Принята несуществующая настройка")
 	prefs.flush_single_prefs()
 	sleep(1)
-	prefs.shift_right_click_choice = null
 	prefs.context_menu_style = null
 	TEST_ASSERT(prefs.load_preferences(TRUE), "Настройки с видом меню не прочитаны")
-	TEST_ASSERT_EQUAL(prefs.shift_right_click_choice, RIGHT_CLICK_MODE_NATIVE, "Shift+ПКМ не пережил сохранение")
 	TEST_ASSERT_EQUAL(prefs.context_menu_option("font"), "pixel", "Шрифт не пережил сохранение")
 	TEST_ASSERT_EQUAL(prefs.context_menu_option("theme"), "terminal", "Тема не пережила сохранение")
 	TEST_ASSERT_EQUAL(prefs.context_menu_option("scale"), 150, "Размер не пережил сохранение")
@@ -1024,7 +834,6 @@
 
 	var/savefile/broken = prefs.open_player_save()
 	WRITE_FILE(broken["context_menu_style"], list("font" = "comic sans", "scale" = 333, "theme" = "light", "junk" = 1))
-	WRITE_FILE(broken["shift_right_click_mode"], 9)
 	TEST_ASSERT(prefs.commit_player_save(broken), "Мусор не записан")
 	broken = null
 	sleep(1)
@@ -1033,7 +842,6 @@
 	TEST_ASSERT_EQUAL(prefs.context_menu_option("scale"), 100, "Мусорный размер прошёл")
 	TEST_ASSERT_EQUAL(prefs.context_menu_option("theme"), "light", "Годная тема рядом с мусором потерялась")
 	TEST_ASSERT(!("junk" in prefs.context_menu_style), "Неизвестная настройка осталась в сейве")
-	TEST_ASSERT_NULL(prefs.shift_right_click_choice, "Мусорный Shift+ПКМ прошёл")
 	prefs.reset_context_menu_style()
 	TEST_ASSERT_EQUAL(prefs.context_menu_option("theme"), "dark", "Сброс не вернул тему по умолчанию")
 
@@ -1056,9 +864,6 @@
 /// Игрок с настройками вида меню без клиента
 /mob/living/carbon/human/dummy/consistent/context_menu_styled
 	var/datum/preferences/style_prefs
-
-/mob/living/carbon/human/dummy/consistent/context_menu_styled/right_click_mode()
-	return RIGHT_CLICK_MODE_MENU
 
 /mob/living/carbon/human/dummy/consistent/context_menu_styled/context_menu_prefs()
 	return style_prefs
@@ -1155,7 +960,7 @@
 /datum/unit_test/context_menu_admin_pinned
 
 /datum/unit_test/context_menu_admin_pinned/Run()
-	var/mob/living/carbon/human/user = allocate(/mob/living/carbon/human/dummy/consistent/context_menu_user)
+	var/mob/living/carbon/human/user = allocate(/mob/living/carbon/human/dummy/consistent)
 	var/obj/item/pen/target = allocate(/obj/item/pen, get_step(user, EAST))
 	var/datum/context_menu/menu = user.open_context_menu(target, "right=1")
 	var/datum/context_menu_entry/admin_list/admin_entry = new("Админ…", null, CONTEXT_ENTRY_ADMIN)
@@ -1257,15 +1062,14 @@
 	var/datum/context_menu_stats/stats = new
 	var/datum/preferences/default_prefs = new
 	var/datum/preferences/custom_prefs = new
-	custom_prefs.right_click_choice = RIGHT_CLICK_MODE_ACTION
-	custom_prefs.shift_right_click_choice = RIGHT_CLICK_MODE_NATIVE
+	custom_prefs.use_byond_context_menu = TRUE
 	custom_prefs.context_menu_style = list("theme" = "terminal", "font" = "pixel")
 	var/list/first = stats.record_for("stats_one", default_prefs, 2)
 	first["opens"] += 3
 	first["choices"] += 2
 	stats.record_for("stats_two", custom_prefs, 1.5)
 	stats.entries["Осмотреть"] = 4
-	stats.count_entry("mode_choice", "Hedge")
+	stats.count_entry("menu_type_choice", "Hedge")
 	stats.count_entry("pick_take", "Взять")
 	first["abandon_reasons"] = list("click" = 2, "reopen" = 1)
 	var/list/second = stats.record_for("stats_two", custom_prefs, 1.5)
@@ -1277,8 +1081,8 @@
 	var/list/summary = snapshot["summary"]
 	TEST_ASSERT_EQUAL(summary["preset"]["default"], 1, "Игрок на стандартном виде не посчитан")
 	TEST_ASSERT_EQUAL(summary["preset"]["custom"], 1, "Игрок со своим видом не посчитан")
-	TEST_ASSERT_EQUAL(summary["right_click"]["действие"], 1, "Раскладка ПКМ не посчитана")
-	TEST_ASSERT_EQUAL(summary["shift_right_click"]["меню BYOND"], 1, "Раскладка Shift+ПКМ не посчитана")
+	TEST_ASSERT_EQUAL(summary["menu_type"]["меню действий"], 1, "Меню действий не посчитано")
+	TEST_ASSERT_EQUAL(summary["menu_type"]["меню BYOND"], 1, "Меню BYOND не посчитано")
 	TEST_ASSERT_EQUAL(summary["style"]["theme"]["terminal"], 1, "Тема игрока не посчитана")
 	TEST_ASSERT_EQUAL(summary["style"]["theme"]["dark"], 1, "Тема по умолчанию не посчитана")
 	TEST_ASSERT_EQUAL(summary["style"]["scale"]["100"], 2, "Размер по умолчанию не посчитан у обоих")
@@ -1294,8 +1098,6 @@
 	TEST_ASSERT_EQUAL(snapshot["summary"]["abandon_after"]["0-1"], 1, "Быстро брошенное меню не в своей корзине")
 	TEST_ASSERT_EQUAL(snapshot["summary"]["abandon_after"]["10+"], 1, "Долго открытое меню не в своей корзине")
 	TEST_ASSERT_EQUAL(snapshot["summary"]["on_target"]["click"], 1, "Клик по той же цели не посчитан")
-	TEST_ASSERT(snapshot["players"]["stats_two"]["right_click_chosen"], "Свой выбор ПКМ не отмечен")
-	TEST_ASSERT(!snapshot["players"]["stats_one"]["right_click_chosen"], "Невыбравший отмечен как выбравший")
 	qdel(stats)
 	qdel(default_prefs)
 	qdel(custom_prefs)
@@ -1382,7 +1184,7 @@
 /datum/unit_test/context_menu_pile_quick_take
 
 /datum/unit_test/context_menu_pile_quick_take/Run()
-	var/mob/living/carbon/human/user = allocate(/mob/living/carbon/human/dummy/consistent/context_menu_user)
+	var/mob/living/carbon/human/user = allocate(/mob/living/carbon/human/dummy/consistent)
 	var/turf/next_turf = get_step(user, EAST)
 	var/list/pens = list()
 	for(var/i in 1 to 4)
@@ -1453,7 +1255,7 @@
 /datum/unit_test/context_menu_html_right_click
 
 /datum/unit_test/context_menu_html_right_click/Run()
-	var/mob/living/carbon/human/user = allocate(/mob/living/carbon/human/dummy/consistent/context_menu_user)
+	var/mob/living/carbon/human/user = allocate(/mob/living/carbon/human/dummy/consistent)
 	var/turf/next_turf = get_step(user, EAST)
 	var/obj/item/pen/pen = allocate(/obj/item/pen, next_turf)
 	var/datum/context_menu/menu = user.open_context_menu(next_turf, "right=1")
@@ -1490,7 +1292,7 @@
 	TEST_ASSERT_EQUAL(menu.open_kind, "tile", "Список клетки не помечен")
 	user.close_context_menu()
 	menu = user.open_context_menu(target, "right=1")
-	user.CommonClickOn(target, "right=1")
+	user.CommonClickOn(target, "shift=1;right=1")
 	TEST_ASSERT_EQUAL(menu.close_reason, "reopen", "Новое меню поверх старого не помечено")
 	menu = user.active_context_menu
 	menu.on_key_down(user, "Escape")
@@ -1523,7 +1325,7 @@
 /datum/unit_test/context_menu_modular_limbs
 
 /datum/unit_test/context_menu_modular_limbs/Run()
-	var/mob/living/carbon/human/user = allocate(/mob/living/carbon/human/dummy/consistent/context_menu_user)
+	var/mob/living/carbon/human/user = allocate(/mob/living/carbon/human/dummy/consistent)
 	ADD_TRAIT(user, TRAIT_MODULAR_LIMBS, "test")
 	user.zone_selected = BODY_ZONE_CHEST
 	var/datum/context_menu/menu = user.open_context_menu(user, "right=1")
@@ -1545,7 +1347,7 @@
 	user.close_context_menu()
 	qdel(leg)
 
-	var/mob/living/carbon/human/helper = allocate(/mob/living/carbon/human/dummy/consistent/context_menu_user, get_step(user, EAST))
+	var/mob/living/carbon/human/helper = allocate(/mob/living/carbon/human/dummy/consistent, get_step(user, EAST))
 	helper.zone_selected = BODY_ZONE_R_ARM
 	menu = helper.open_context_menu(user, "right=1")
 	TEST_ASSERT_NOTNULL(find_context_entry(menu, "Отсоединить правую руку"), "Другой не может отсоединить руку")
@@ -1559,7 +1361,7 @@
 /datum/unit_test/context_menu_mob_verbs
 
 /datum/unit_test/context_menu_mob_verbs/Run()
-	var/mob/living/carbon/human/user = allocate(/mob/living/carbon/human/dummy/consistent/context_menu_user)
+	var/mob/living/carbon/human/user = allocate(/mob/living/carbon/human/dummy/consistent)
 	var/mob/living/carbon/human/target = allocate(/mob/living/carbon/human/dummy/consistent, get_step(user, EAST))
 	var/datum/context_menu/menu = user.open_context_menu(target, "right=1")
 	var/datum/context_menu_entry/verb_call/entry = find_context_entry(menu, "Меню гениталий")
@@ -1674,37 +1476,7 @@
 	prefs.set_context_menu_style("pile_click", "take")
 	TEST_ASSERT_NULL(prefs.current_context_menu_preset(), "Поведение, заданное набором, поменяли, а набор всё ещё узнан")
 
-/// Меню бросают раз за разом, а режим ПКМ не выбран: первой строкой меню предлагает его сменить, любой выбор убирает строку
-/datum/unit_test/context_menu_mode_offer
-
-/datum/unit_test/context_menu_mode_offer/Run()
-	var/mob/living/carbon/human/dummy/consistent/context_menu_probe/user = allocate(/mob/living/carbon/human/dummy/consistent/context_menu_probe)
-	var/obj/item/pen/target = allocate(/obj/item/pen, get_step(user, EAST))
-	user.context_menu_abandon_streak = CONTEXT_MENU_OFFER_STREAK - 1
-	var/datum/context_menu/menu = user.open_context_menu(target, "right=1")
-	TEST_ASSERT_NULL(menu.mode_offer, "Строка смены режима раньше порога")
-	user.forceMove(get_step(user, NORTH))
-	user.close_context_menu("moved")
-	TEST_ASSERT_EQUAL(user.context_menu_abandon_streak, CONTEXT_MENU_OFFER_STREAK - 1, "Отход посчитан брошенным меню")
-	menu = user.open_context_menu(target, "right=1")
-	user.CommonClickOn(get_step(user, WEST), "left=1")
-	TEST_ASSERT_EQUAL(user.context_menu_abandon_streak, CONTEXT_MENU_OFFER_STREAK, "Клик мимо не посчитан брошенным меню")
-	menu = user.open_context_menu(target, "right=1")
-	TEST_ASSERT_NOTNULL(menu.mode_offer, "Нет строки смены режима после порога")
-	TEST_ASSERT_EQUAL(menu.visible_entries()[1], menu.mode_offer, "Строка смены режима не первая")
-	menu.html_rows = menu.arrange_rows(menu.entries - menu.pinned_entries(), menu.pinned_entries())
-	TEST_ASSERT_EQUAL(menu.html_rows[1], menu.mode_offer, "В браузерном меню строка смены режима не первая")
-	TEST_ASSERT_EQUAL(length(menu.html_rows), length(menu.entries) + 1, "Строки браузерного меню потерялись")
-	menu.choose(menu.mode_offer)
-	TEST_ASSERT(QDELETED(menu), "Выбор режима не закрыл меню")
-	TEST_ASSERT_EQUAL(user.context_menu_abandon_streak, 0, "Выбор не сбросил счёт брошенных меню")
-	user.context_menu_abandon_streak = CONTEXT_MENU_OFFER_STREAK
-	user.mode_chosen = TRUE
-	menu = user.open_context_menu(target, "right=1")
-	TEST_ASSERT_NULL(menu.mode_offer, "Строка смены режима у того, кто режим уже выбирал")
-	user.close_context_menu()
-
-/// ПКМ по голому полу: кроме «Осмотреть» и «Указать» выбрать нечего, такие меню почти всегда бросают - не открывается и брошенным не считается
+// Shift+ПКМ по голому полу открывает меню, если есть действия помимо осмотра и указания.
 /datum/unit_test/context_menu_skip_empty
 
 /datum/unit_test/context_menu_skip_empty/Run()
@@ -1712,7 +1484,6 @@
 	var/turf/bare_turf = get_step(user, EAST)
 	TEST_ASSERT_NULL(user.open_context_menu(bare_turf, "right=1"), "Открылось меню голого пола")
 	TEST_ASSERT_NULL(user.active_context_menu, "Меню голого пола осталось открытым")
-	TEST_ASSERT_EQUAL(user.context_menu_abandon_streak, 0, "Неоткрытое меню посчитано брошенным")
 	var/obj/item/pen/pen = allocate(/obj/item/pen)
 	user.put_in_active_hand(pen)
 	TEST_ASSERT_NOTNULL(user.open_context_menu(bare_turf, "right=1"), "С предметом в руке меню пола не открылось")
@@ -1757,7 +1528,7 @@
 	TEST_ASSERT(mouse_event_is_right_button("right=1;button=right"), "Нажатие ПКМ не узнано: оно запустит автоклик и лучевую винтовку")
 	TEST_ASSERT(!mouse_event_is_right_button("left=1;right=1;button=left;drag=right"), "ЛКМ при зажатом ПКМ принят за ПКМ")
 
-	var/mob/living/carbon/human/user = allocate(/mob/living/carbon/human/dummy/consistent/context_menu_user)
+	var/mob/living/carbon/human/user = allocate(/mob/living/carbon/human/dummy/consistent)
 	var/turf/east = get_step(user, EAST)
 	var/obj/item/pen/pen = allocate(/obj/item/pen)
 	user.put_in_active_hand(pen)

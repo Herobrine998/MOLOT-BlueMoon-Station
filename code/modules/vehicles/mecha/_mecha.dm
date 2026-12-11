@@ -623,9 +623,9 @@
 /obj/vehicle/sealed/mecha/proc/on_mouseclick(mob/user, atom/target, params)
 	SIGNAL_HANDLER
 	var/list/mouse_control = params2list(params)
-	// Контекстное меню пилота выключено, поэтому осмотр обрабатываем до оружия.
+	// Осмотр на Shift+ЛКМ обрабатываем до действий меха.
 	if(mouse_control[SHIFT_CLICK])
-		if(!mouse_control[CTRL_CLICK] && !mouse_control[MIDDLE_CLICK])
+		if(!mouse_control[CTRL_CLICK] && !mouse_control[MIDDLE_CLICK] && !mouse_control[RIGHT_CLICK])
 			target.attempt_examinate(user)
 			return COMSIG_MOB_CANCEL_CLICKON
 		return
@@ -1398,9 +1398,6 @@
 	M.register_mousewheel_handler(src, PROC_REF(on_mousewheel), MOUSEWHEEL_PRIORITY_MECHA)
 	RegisterSignal(M, COMSIG_MOB_SAY, PROC_REF(display_speech_bubble))
 	RegisterSignal(M, COMSIG_MOVABLE_TELEPORTED, PROC_REF(on_occupant_displaced))
-	RegisterSignal(M, COMSIG_MOB_CLIENT_LOGIN, PROC_REF(disable_occupant_popup_menus))
-	RegisterSignal(M, COMSIG_MOB_CLIENT_LOGOUT, PROC_REF(restore_occupant_popup_menus))
-	disable_occupant_popup_menus(M)
 
 /obj/vehicle/sealed/mecha/after_add_occupant(mob/M)
 	. = ..()
@@ -1413,7 +1410,6 @@
 	M.unregister_mousewheel_handler(src)
 	UnregisterSignal(M, COMSIG_MOB_SAY)
 	UnregisterSignal(M, COMSIG_MOVABLE_TELEPORTED)
-	UnregisterSignal(M, list(COMSIG_MOB_CLIENT_LOGIN, COMSIG_MOB_CLIENT_LOGOUT))
 	SStgui.close_user_uis(M, src)
 	M.clear_alert("charge")
 	M.clear_alert("mech damage")
@@ -1426,20 +1422,6 @@
 	. = ..()
 	update_icon()
 	M.update_mouse_pointer()
-	// только здесь мех уже не считает его пилотом
-	restore_occupant_popup_menus(M)
-
-/// ПКМ пилота - кликом по карте даже у ИИ, у которого обычно на ПКМ меню BYOND
-/obj/vehicle/sealed/mecha/proc/disable_occupant_popup_menus(mob/pilot)
-	SIGNAL_HANDLER
-	if(pilot.client)
-		winset(pilot.client, "mapwindow.map", "right-click=true")
-		pilot.client.show_popup_menus = FALSE
-
-/obj/vehicle/sealed/mecha/proc/restore_occupant_popup_menus(mob/pilot, client/pilot_client)
-	SIGNAL_HANDLER
-	pilot_client ||= pilot.client
-	pilot_client?.update_right_click_mode()
 
 /////////////////////////
 ////// Access stuff /////

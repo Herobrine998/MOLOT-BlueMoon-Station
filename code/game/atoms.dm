@@ -1749,7 +1749,7 @@
 			var/screentip_images = user.client.prefs.screentip_images
 			// LMB and RMB on one line...
 			var/lmb_text = build_context(context, SCREENTIP_CONTEXT_LMB, screentip_images)
-			var/rmb_text = build_context(context, SCREENTIP_CONTEXT_RMB, screentip_images, user.right_click_screentip_prefix(FALSE, src))
+			var/rmb_text = build_context(context, SCREENTIP_CONTEXT_RMB, screentip_images)
 
 			if (lmb_text != "")
 				lmb_rmb_line = lmb_text
@@ -1768,7 +1768,7 @@
 			if (SCREENTIP_CONTEXT_CTRL_RMB in context)
 				if (ctrl_lmb_ctrl_rmb_line != "")
 					ctrl_lmb_ctrl_rmb_line += " | "
-				ctrl_lmb_ctrl_rmb_line += build_context(context, SCREENTIP_CONTEXT_CTRL_RMB, screentip_images, user.right_click_screentip_prefix(TRUE))
+				ctrl_lmb_ctrl_rmb_line += build_context(context, SCREENTIP_CONTEXT_CTRL_RMB, screentip_images)
 
 			// Alt-LMB, Alt-RMB on one line...
 			if (ctrl_lmb_ctrl_rmb_line != "")
@@ -1779,7 +1779,7 @@
 			if (SCREENTIP_CONTEXT_ALT_RMB in context)
 				if (alt_lmb_alt_rmb_line != "")
 					alt_lmb_alt_rmb_line += " | "
-				alt_lmb_alt_rmb_line += build_context(context, SCREENTIP_CONTEXT_ALT_RMB, screentip_images, user.right_click_screentip_prefix(TRUE))
+				alt_lmb_alt_rmb_line += build_context(context, SCREENTIP_CONTEXT_ALT_RMB, screentip_images)
 
 			// Shift-LMB, Ctrl-Shift-LMB on one line...
 			if (alt_lmb_alt_rmb_line != "")

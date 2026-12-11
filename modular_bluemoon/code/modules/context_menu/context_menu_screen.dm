@@ -234,7 +234,7 @@
 	hide_html()
 	var/list/rows = visible_entries()
 	var/header = header_text || (target ? context_menu_name(target.name) : "На клетке")
-	header_entry = new /datum/context_menu_entry/mode_choice(header)
+	header_entry = new /datum/context_menu_entry/menu_type_choice(header)
 	width = fit_width(rows, header)
 	var/header_height = show_header ? round((CONTEXT_MENU_ROW_HEIGHT + density_padding) * scale) : 0
 	var/total_height = header_height
@@ -259,7 +259,7 @@
 	var/y = top
 	if(show_header)
 		y -= header_height
-		add_row(header_entry, styled_text(header, theme["header_text"], TRUE), left, y, theme["header_bg"], styled_text("режим", theme["mode_text"], FALSE, TRUE), null, header_height)
+		add_row(header_entry, styled_text(header, theme["header_text"], TRUE), left, y, theme["header_bg"], styled_text("тип меню", theme["mode_text"], FALSE, TRUE), null, header_height)
 	for(var/datum/context_menu_entry/entry as anything in rows)
 		if(y != top)
 			y -= row_gap
@@ -371,9 +371,9 @@
 		return context_menu_smooth_text_width(text, bold, font_id) * CONTEXT_MENU_FONT_PX * context_menu_font_size_factor(font_id) * scale / 100
 	return context_menu_text_width(text, bold) * scale
 
-/// Ширина под самый длинный пункт с его значком; в шапке ещё «режим». Хоткеи - плашкой при наведении или справа в строке.
+// Ширина учитывает заголовок с выбором типа меню, строки действий и их значки.
 /datum/context_menu/proc/fit_width(list/rows, header)
-	var/widest = show_header ? text_width(header, TRUE) + 8 * scale + text_width("режим") : 0
+	var/widest = show_header ? text_width(header, TRUE) + 8 * scale + text_width("тип меню") : 0
 	for(var/datum/context_menu_entry/entry as anything in rows)
 		var/row_width = text_width(entry.name)
 		if(entry_icon(entry))

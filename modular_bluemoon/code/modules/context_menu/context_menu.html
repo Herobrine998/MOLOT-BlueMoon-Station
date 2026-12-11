@@ -314,7 +314,7 @@
 					headerBg = t.row_bg;
 					headerShadow = "inset 0 -" + Math.max(2, Math.round(2 * scale)) + "px 0 " + d.accent;
 				}
-				var header = makeRow({ name: d.header_text, inlineHint: "режим", icon: d.header_icon_data }, headerBg, headerText, "header", null, headerShadow);
+				var header = makeRow({ name: d.header_text, inlineHint: "тип меню", icon: d.header_icon_data }, headerBg, headerText, "header", null, headerShadow);
 				header.lastChild.style.color = modeText;
 				if (d.header_desc) {
 					header.title = d.header_desc;

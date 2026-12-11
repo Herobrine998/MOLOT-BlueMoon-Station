@@ -5,7 +5,7 @@
 //	You do not need to raise this if you are adding new values that have sane defaults.
 //	Only raise this value when changing the meaning/format/name/layout of an existing value
 //	where you would want the updater procs below to run
-#define SAVEFILE_VERSION_MAX	93
+#define SAVEFILE_VERSION_MAX	94
 
 /datum/preferences
 	var/tmp/pending_savefile_version
@@ -188,6 +188,18 @@
 
 	if(current_version < 93 && isnull(show_in_who))
 		show_in_who = TRUE
+
+	// В старой раскладке 0 означал действие, 1 — меню действий, 2 — меню BYOND.
+	// Сохраняем выбранный тип меню. Если меню назначено на обе кнопки, берём выбор для Shift+ПКМ.
+	if(current_version < 94 && S && isnull(use_byond_context_menu))
+		var/old_shift_mode
+		S["shift_right_click_mode"] >> old_shift_mode
+		if(old_shift_mode == 1 || old_shift_mode == 2)
+			use_byond_context_menu = old_shift_mode == 2
+		else
+			var/old_right_mode
+			S["right_click_mode"] >> old_right_mode
+			use_byond_context_menu = old_right_mode == 2
 
 /datum/preferences/proc/update_character(current_version, savefile/S)
 	if(current_version < 19)
@@ -769,10 +781,7 @@
 	READ_PLAYER_SAVE(S, document, "long_strip_menu", long_strip_menu)
 	READ_PLAYER_SAVE(S, document, "amplify_department_radio", amplify_department_radio)
 	READ_PLAYER_SAVE(S, document, "alt_click_turf_mode", alt_click_turf_mode)
-	// не right_click_menu: под ним тест-мерж записал «сразу действие» всем, кто не выбирал
-	READ_PLAYER_SAVE(S, document, "right_click_mode", right_click_choice)
-	READ_PLAYER_SAVE(S, document, "right_click_notice_seen", right_click_notice_seen)
-	READ_PLAYER_SAVE(S, document, "shift_right_click_mode", shift_right_click_choice)
+	READ_PLAYER_SAVE(S, document, "use_byond_context_menu", use_byond_context_menu)
 	READ_PLAYER_SAVE(S, document, "context_menu_style", context_menu_style)
 	READ_PLAYER_SAVE(S, document, "pixel_size", pixel_size)
 	READ_PLAYER_SAVE(S, document, "scaling_method", scaling_method)
@@ -954,12 +963,7 @@
 	long_strip_menu = sanitize_integer(long_strip_menu, 0, 1, initial(long_strip_menu))
 	amplify_department_radio = sanitize_integer(amplify_department_radio, FALSE, TRUE, initial(amplify_department_radio))
 	alt_click_turf_mode = sanitize_integer(alt_click_turf_mode, ALT_CLICK_TURF_ALWAYS, ALT_CLICK_TURF_NEVER, initial(alt_click_turf_mode))
-	// не sanitize_integer: переданный null включает его дефолт 0, и невыбравший получает «сразу действие»
-	if(!(right_click_choice in list(RIGHT_CLICK_MODE_ACTION, RIGHT_CLICK_MODE_MENU, RIGHT_CLICK_MODE_NATIVE)))
-		right_click_choice = null
-	right_click_notice_seen = sanitize_integer(right_click_notice_seen, FALSE, TRUE, FALSE)
-	if(!(shift_right_click_choice in list(RIGHT_CLICK_MODE_ACTION, RIGHT_CLICK_MODE_MENU, RIGHT_CLICK_MODE_NATIVE)))
-		shift_right_click_choice = null
+	use_byond_context_menu = sanitize_inlist(use_byond_context_menu, list(FALSE, TRUE), initial(use_byond_context_menu))
 	context_menu_style = sanitize_context_menu_style(context_menu_style)
 	pixel_size = sanitize_integer(pixel_size, PIXEL_SCALING_AUTO, PIXEL_SCALING_3X, initial(pixel_size))
 	scaling_method = sanitize_text(scaling_method, initial(scaling_method))
@@ -1548,9 +1552,7 @@ GLOBAL_VAR(player_save_migration_timer)
 	WRITE_PLAYER_SAVE(S, document, "long_strip_menu", long_strip_menu)
 	WRITE_PLAYER_SAVE(S, document, "amplify_department_radio", amplify_department_radio)
 	WRITE_PLAYER_SAVE(S, document, "alt_click_turf_mode", alt_click_turf_mode)
-	WRITE_PLAYER_SAVE(S, document, "right_click_mode", right_click_choice)
-	WRITE_PLAYER_SAVE(S, document, "right_click_notice_seen", right_click_notice_seen)
-	WRITE_PLAYER_SAVE(S, document, "shift_right_click_mode", shift_right_click_choice)
+	WRITE_PLAYER_SAVE(S, document, "use_byond_context_menu", use_byond_context_menu)
 	WRITE_PLAYER_SAVE(S, document, "context_menu_style", context_menu_style)
 	WRITE_PLAYER_SAVE(S, document, "autostand", autostand)
 	WRITE_PLAYER_SAVE(S, document, "cit_toggles", cit_toggles)

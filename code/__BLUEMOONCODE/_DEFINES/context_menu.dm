@@ -30,16 +30,6 @@
 /// Меню переживает ходьбу, пока его объект не дальше этого
 #define CONTEXT_MENU_MAX_DISTANCE 7
 
-/// Что делает ПКМ или Shift+ПКМ (префы right_click_choice и shift_right_click_choice): второе действие сразу
-#define RIGHT_CLICK_MODE_ACTION 0
-/// Меню действий у курсора
-#define RIGHT_CLICK_MODE_MENU 1
-/// Меню BYOND, как раньше; в комбат-режиме и в мехе ПКМ - действие, Shift+ПКМ - осмотр
-#define RIGHT_CLICK_MODE_NATIVE 2
-
-/// Пункт выбора режима ПКМ, который открывает настройки игры
-#define CONTEXT_MENU_SETTINGS_CHOICE "Настроить вид меню и любую раскладку…"
-
 /// Непрозрачность фона меню в процентах
 #define CONTEXT_MENU_OPACITY_MIN 40
 #define CONTEXT_MENU_OPACITY_DEFAULT 92
@@ -54,8 +44,6 @@
 #define CONTEXT_MENU_STATS_EXPORT_DELAY (1 MINUTES)
 #define CONTEXT_MENU_STATS_MAX_ENTRIES 300
 #define CONTEXT_MENU_STATS_MAX_CHANGES 2000
-/// Столько меню подряд закрыто без выбора - меню первой строкой предлагает сменить режим ПКМ тому, кто его не выбирал
-#define CONTEXT_MENU_OFFER_STREAK 4
 
 /// Элемент скина браузерного меню действий и сколько ждать загрузки его страницы перед первым показом
 #define CONTEXT_MENU_HTML_CONTROL "mainwindow.context_menu"

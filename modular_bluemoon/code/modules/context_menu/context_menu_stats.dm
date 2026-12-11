@@ -44,9 +44,7 @@ GLOBAL_DATUM_INIT(context_menu_stats, /datum/context_menu_stats, new)
 		players[ckey] = record
 	// настройки - на момент последнего действия: игрок мог их сменить по ходу раунда
 	if(prefs)
-		record["right_click"] = right_click_action_name(prefs.right_click_mode())
-		record["shift_right_click"] = right_click_action_name(prefs.shift_right_click_mode())
-		record["right_click_chosen"] = !isnull(prefs.right_click_choice)
+		record["menu_type"] = prefs.use_byond_context_menu ? "меню BYOND" : "меню действий"
 		record["preset"] = prefs.current_context_menu_preset() || "custom"
 		record["style"] = prefs.context_menu_style?.Copy() || list()
 	record["zoom"] = zoom
@@ -80,7 +78,7 @@ GLOBAL_DATUM_INIT(context_menu_stats, /datum/context_menu_stats, new)
 	if(!record)
 		return
 	record_open_in(record, modifiers, kind)
-	if(!isobserver(user) && user.right_click_needs_clicks())
+	if(!isobserver(user) && (SEND_SIGNAL(user, COMSIG_COMBAT_MODE_CHECK, COMBAT_MODE_ACTIVE) || ismecha(user.loc)))
 		record["opens_combat"]++
 	queue_export()
 
@@ -104,7 +102,7 @@ GLOBAL_DATUM_INIT(context_menu_stats, /datum/context_menu_stats, new)
 
 /// Счёт пункта по имени. Имена предметов в списке клетки и шапка с именем цели уникальны и раздувают таблицу, считаются только действия
 /datum/context_menu_stats/proc/count_entry(kind, name, ghost)
-	if(!name || (kind in list("pick", "pick_group", "mode_choice")))
+	if(!name || (kind in list("pick", "pick_group", "menu_type_choice")))
 		return
 	var/list/table = ghost ? ghost_entries : entries
 	if(table[name] || length(table) < CONTEXT_MENU_STATS_MAX_ENTRIES)
@@ -161,10 +159,10 @@ GLOBAL_DATUM_INIT(context_menu_stats, /datum/context_menu_stats, new)
 		return
 	rustg_file_write(json_encode(snapshot()), "[GLOB.log_directory]/context_menu.json")
 
-/// Всё собранное плюс сводка: сколько игроков на каждой раскладке, наборе и значении каждой настройки
+// Сводка по типам контекстного меню, наборам оформления и отдельным настройкам.
 /datum/context_menu_stats/proc/snapshot()
 	var/list/counters = list("abandon_reasons", "open_kinds", "abandon_kinds", "abandon_after", "on_target")
-	var/list/summary = list("right_click" = list(), "shift_right_click" = list(), "preset" = list(), "style" = list())
+	var/list/summary = list("menu_type" = list(), "preset" = list(), "style" = list())
 	var/list/ghost_summary = list("opens" = 0, "choices" = 0, "abandoned" = 0)
 	summary["ghost"] = ghost_summary
 	for(var/counter in counters)
@@ -178,7 +176,7 @@ GLOBAL_DATUM_INIT(context_menu_stats, /datum/context_menu_stats, new)
 			context_menu_sum_counters(ghost_summary, ghost_record, counters)
 			for(var/key in list("opens", "choices", "abandoned"))
 				ghost_summary[key] += ghost_record[key]
-		for(var/key in list("right_click", "shift_right_click", "preset"))
+		for(var/key in list("menu_type", "preset"))
 			var/list/counts = summary[key]
 			counts["[record[key]]"]++
 		var/list/style_counts = summary["style"]

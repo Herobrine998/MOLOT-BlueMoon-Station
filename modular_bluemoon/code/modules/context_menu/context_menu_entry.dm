@@ -119,5 +119,5 @@
 /// Открывает разовые действия другими интентами
 /datum/context_menu_entry/intent_list
 
-/// Шапка меню: выбор режима ПКМ
-/datum/context_menu_entry/mode_choice
+// Шапка меню открывает выбор типа контекстного меню.
+/datum/context_menu_entry/menu_type_choice

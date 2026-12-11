@@ -570,6 +570,7 @@ GLOBAL_VAR_INIT(last_churn_alert, 0)
 		prefs = new /datum/preferences(src)
 		GLOB.preferences_datums[ckey] = prefs
 
+	show_popup_menus = prefs.use_byond_context_menu
 	addtimer(CALLBACK(src, PROC_REF(ensure_keys_set), prefs), 10)	//prevents possible race conditions
 	// Разносим прогрев справочников по времени, чтобы массовый вход не собирал их в одном тике.
 	addtimer(CALLBACK(prefs, TYPE_PROC_REF(/datum/preferences, prewarm_character_setup)), rand(2 SECONDS, 5 SECONDS), TIMER_UNIQUE | TIMER_OVERRIDE)

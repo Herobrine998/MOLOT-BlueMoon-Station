@@ -67,8 +67,7 @@ type ContextMenuStyle = {
 type Preset = { id: string; name: string; desc: string };
 
 type ContextMenuData = {
-  right_click_mode: number;
-  shift_right_click_mode: number;
+  use_byond_context_menu: number;
   context_menu_style: ContextMenuStyle;
   context_menu_themes: Record<string, ThemeColors>;
   context_menu_presets: Preset[];
@@ -77,10 +76,9 @@ type ContextMenuData = {
 
 type Option<T> = { value: T; label: string };
 
-const RIGHT_CLICK_MODE_OPTIONS: Option<number>[] = [
-  { value: 1, label: 'Меню действий' },
-  { value: 2, label: 'Меню BYOND' },
-  { value: 0, label: 'Действие' },
+const CONTEXT_MENU_TYPE_OPTIONS: Option<number>[] = [
+  { value: 0, label: 'Меню действий' },
+  { value: 1, label: 'Меню BYOND' },
 ];
 
 const RENDERER_OPTIONS: Option<string>[] = [
@@ -579,8 +577,7 @@ const GroupTitle = (props: { title: string }) => (
 
 export const ContextMenuSection = (props) => {
   const { act, data } = useBackend<ContextMenuData>();
-  const rightClickMode = Number(data.right_click_mode ?? 1);
-  const shiftRightClickMode = Number(data.shift_right_click_mode ?? 0);
+  const useByondContextMenu = Number(data.use_byond_context_menu ?? 0);
   const style = data.context_menu_style;
   const themes = data.context_menu_themes || {};
   if (!style) {
@@ -594,26 +591,18 @@ export const ContextMenuSection = (props) => {
 
   return (
     <Stack vertical>
-      <GroupTitle title="Кнопки" />
       <DropdownRow
-        label="ПКМ"
-        hint="Действие - второе действие сразу (толкнуть, открыть сумку не снимая, постучать). Меню действий - меню у курсора. Меню BYOND - как раньше. В комбат-режиме и в мехе ПКМ всегда действие, в дизарме ПКМ по человеку рядом - толчок. У призрака второе действие - следовать за целью или перейти на клетку. Быстро переключить - верб «Режим ПКМ» во вкладке OOC или клик по шапке меню"
-        options={RIGHT_CLICK_MODE_OPTIONS}
-        value={rightClickMode}
-        onSelect={(value) => act('set_right_click_mode', { value })}
-      />
-      <DropdownRow
-        label="Shift+ПКМ"
-        hint="Например, ПКМ - действие, а Shift+ПКМ - меню BYOND"
-        options={RIGHT_CLICK_MODE_OPTIONS}
-        value={shiftRightClickMode}
-        onSelect={(value) => act('set_shift_right_click_mode', { value })}
+        label="Меню на Shift+ПКМ"
+        hint="ПКМ выполняет второе действие. Тип меню также можно выбрать командой «Режим ПКМ» во вкладке OOC или через заголовок меню действий."
+        options={CONTEXT_MENU_TYPE_OPTIONS}
+        value={useByondContextMenu}
+        onSelect={(value) => act('set_context_menu_type', { value })}
       />
 
       <GroupTitle title="Готовые наборы" />
       <Stack.Item>
         <div className="GamePreferences__hint">
-          Набор меняет вид меню. Раскладку ПКМ и поведение (что открывать, клики по списку), если сам их не задаёт, не трогает. В игре - верб «Вид меню ПКМ» во вкладке OOC
+          Наборы оформления также доступны через команду «Вид меню ПКМ» во вкладке OOC.
         </div>
         <Stack wrap="wrap" mt={0.5}>
           {(data.context_menu_presets || []).map((preset) => (
@@ -717,7 +706,7 @@ export const ContextMenuSection = (props) => {
       <PrefRow label="Рамка" checked={!!style.border} tooltip="Тонкая рамка цвета темы или акцента" onClick={() => toggle('border')} />
       <PrefRow label="Полоска у основного действия" checked={!!style.stripe} tooltip="У действия текущего интента и у «Админ…»" onClick={() => toggle('stripe')} />
       <PrefRow label="Разделители строк" checked={!!style.separators} tooltip="Линия в пиксель между строками" onClick={() => toggle('separators')} />
-      <PrefRow label="Шапка с именем" checked={!!style.header} tooltip="Без шапки режим ПКМ меняется только вербом «Режим ПКМ» и здесь" onClick={() => toggle('header')} />
+      <PrefRow label="Шапка с именем" checked={!!style.header} tooltip="Имя цели и быстрый выбор типа контекстного меню" onClick={() => toggle('header')} />
       {html && (
         <>
           <DropdownRow label="Цвет шапки" options={HEADER_STYLE_OPTIONS} value={style.header_style} onSelect={(value) => setStyle('header_style', value)} />
