@@ -53,10 +53,10 @@
 			is_close = TRUE
 		else
 			. += "It has a beaker inside it."
-		. += "<span class='info'>Alt-click to eject [is_close ? beaker : "the beaker"].</span>"
+		. += span_info("ПКМ извлекает [is_close ? beaker : "ёмкость"].")
 
-/obj/machinery/computer/pandemic/AltClick(mob/user)
-	. = ..()
+/obj/machinery/computer/pandemic/right_click_action(mob/user)
+	. = TRUE
 	if(user.canUseTopic(src, BE_CLOSE))
 		eject_beaker()
 

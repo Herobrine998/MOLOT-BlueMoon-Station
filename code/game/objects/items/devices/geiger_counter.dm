@@ -70,7 +70,7 @@
 	. = ..()
 	if(!scanning)
 		return
-	. += span_info("Alt-click it to clear stored radiation levels.")
+	. += span_info("ПКМ сбрасывает записанные уровни радиации.")
 	if(obj_flags & EMAGGED)
 		. += span_warning("The display seems to be incomprehensible.")
 		return
@@ -188,9 +188,10 @@
 	else
 		return ..()
 
-/obj/item/geiger_counter/AltClick(mob/living/user)
+/obj/item/geiger_counter/right_click_action(mob/living/user)
+	. = TRUE
 	if(!istype(user) || !user.canUseTopic(src, BE_CLOSE))
-		return ..()
+		return FALSE
 	if(!scanning)
 		to_chat(usr, span_warning("[src] must be on to reset its radiation level!"))
 		return

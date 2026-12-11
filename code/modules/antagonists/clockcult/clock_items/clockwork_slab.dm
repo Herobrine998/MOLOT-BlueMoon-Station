@@ -188,8 +188,7 @@
 		return FALSE
 	access_display(user)
 
-/obj/item/clockwork/slab/AltClick(mob/living/user)
-	. = ..()
+/obj/item/clockwork/slab/right_click_action(mob/living/user)
 	if(is_servant_of_ratvar(user) && linking && user.canUseTopic(src, BE_CLOSE, ismonkey(user)))
 		linking = null
 		to_chat(user, "<span class='notice'>Связь с объектом прервана.</span>")

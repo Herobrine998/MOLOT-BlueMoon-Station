@@ -83,13 +83,12 @@ GLOBAL_LIST_EMPTY(brig_assistant_remove_tasks) // ckey -> list of criminal_ids (
 		return TRUE
 	return ..()
 
-/obj/machinery/computer/brig_assistant_console/AltClick(mob/user)
+/obj/machinery/computer/brig_assistant_console/right_click_action(mob/user)
 	if(!can_interact(user))
 		return
 	if(inserted_id)
 		eject_id(user)
-		return
-	. = ..()
+		return TRUE
 
 /obj/machinery/computer/brig_assistant_console/proc/eject_id(mob/user)
 	if(!inserted_id)

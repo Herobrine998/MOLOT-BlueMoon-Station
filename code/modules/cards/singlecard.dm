@@ -17,7 +17,7 @@
 
 /obj/item/toy/cards/singlecard/add_context(atom/source, list/context, obj/item/held_item, mob/living/user)
 	. = ..()
-	context[SCREENTIP_CONTEXT_ALT_LMB] = "Перевернуть"
+	context[SCREENTIP_CONTEXT_RMB] = "Перевернуть"
 	return CONTEXTUAL_SCREENTIP_SET
 
 /obj/item/toy/cards/singlecard/examine(mob/user)
@@ -26,7 +26,7 @@
 		var/mob/living/carbon/human/cardUser = user
 		if(cardUser.is_holding(src))
 			cardUser.visible_message("[cardUser] checks [cardUser.ru_ego()] card.", "<span class='notice'>The card reads: [cardname].</span>")
-		. += span_notice("[span_bold("Alt-Click")] to flip [src].")
+		. += span_notice("ПКМ переворачивает карту.")
 
 // to prevent exposing holder's card when examining them
 /obj/item/toy/cards/singlecard/get_examine_string(mob/user)
@@ -34,8 +34,8 @@
 		return " a card"
 	return ..()
 
-/obj/item/toy/cards/singlecard/AltClick(mob/user)
-	. = ..()
+/obj/item/toy/cards/singlecard/right_click_action(mob/user)
+	. = TRUE
 	Flip()
 
 /obj/item/toy/cards/singlecard/verb/Flip()

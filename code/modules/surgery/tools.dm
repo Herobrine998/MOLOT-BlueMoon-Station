@@ -408,7 +408,7 @@
 /obj/item/surgical_drapes/examine(mob/user)
 	. = ..()
 	if(user?.client?.prefs)
-		. += span_notice("Alt click to [user.client.prefs.surgical_disable_radial ? "enable" : "disable"] surgical radial menu.")
+		. += span_notice("ПКМ [user.client.prefs.surgical_disable_radial ? "включает" : "отключает"] круговое меню хирургии.")
 
 /obj/item/surgical_drapes/add_item_context(obj/item/source, list/context, atom/target, mob/living/user)
 	. = ..()
@@ -421,8 +421,8 @@
 		return NO_AUTO_CLICKDELAY_HANDLING
 	return ..()
 
-/obj/item/surgical_drapes/AltClick(mob/user)
-	. = ..()
+/obj/item/surgical_drapes/right_click_action(mob/user)
+	. = TRUE
 	if(!isliving(user))
 		return
 	var/mob/living/M = user

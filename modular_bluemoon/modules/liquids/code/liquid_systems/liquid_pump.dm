@@ -33,8 +33,8 @@
 	to_chat(user, span_notice("You turn [src] [turned_on ? "off" : "on"]."))
 	toggle_working()
 
-/obj/structure/liquid_pump/AltClick(mob/user)
-	. = ..()
+/obj/structure/liquid_pump/right_click_action(mob/user)
+	. = TRUE
 	if(!istype(user))
 		return
 	to_chat(user, span_notice("You flick [src]'s spewing mode [spewing_mode ? "off" : "on"]."))
@@ -45,7 +45,7 @@
 	. = ..()
 	. += span_notice("Its anchor bolts are [anchored ? "down and secured" : "up"].")
 	. += span_notice("Its currently [turned_on ? "ON" : "OFF"].")
-	. += span_notice("Its mode currently is set to [spewing_mode ? "SPEWING" : "SIPHONING"]. (Alt-click to switch)")
+	. += span_notice("Текущий режим: [spewing_mode ? "подача" : "откачка"]. ПКМ переключает режим.")
 	. += span_notice("The pressure gauge shows [reagents.total_volume]/[reagents.maximum_volume].")
 
 /obj/structure/liquid_pump/process()

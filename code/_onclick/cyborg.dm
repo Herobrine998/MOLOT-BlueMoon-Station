@@ -43,6 +43,9 @@
 		INVOKE_ASYNC(aicamera, TYPE_PROC_REF(/obj/item/camera, captureimage), A, src)
 		return
 
+	if(modifiers[RIGHT_CLICK] && A.right_click_action(src))
+		return
+
 	var/obj/item/W = get_active_held_item(TRUE)
 
 	if(!W && A.Adjacent(src) && (isobj(A) || ismob(A)))

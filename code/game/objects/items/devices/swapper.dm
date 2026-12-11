@@ -84,13 +84,14 @@
 	if(world.time < next_use)
 		. += span_warning("Время до перезарядки: [DisplayTimeText(next_use - world.time)].")
 	if(linked_swapper)
-		. += span_notice("<b>Связано.</b> Alt-Click по устройству для разрыва текущей квантовой связи.")
+		. += span_notice("<b>Связано.</b> ПКМ по устройству для разрыва текущей квантовой связи.")
 	else
 		. += span_notice("<b>Не связано.</b> Используйте на другом инвертере для установки квантвовой связи.")
 	if(emped)
 		. += span_red("<b>Выглядит странно.</b>")
 
-/obj/item/swapper/AltClick(mob/living/user)
+/obj/item/swapper/right_click_action(mob/living/user)
+	. = TRUE
 	if(!user.canUseTopic(src, BE_CLOSE, NO_DEXTERY,, FALSE, !iscyborg(user))) //someone mispelled dexterity
 		return
 	//BLUEMOON ADD ха-ха отвязка только после того, как инвертер перезарядится

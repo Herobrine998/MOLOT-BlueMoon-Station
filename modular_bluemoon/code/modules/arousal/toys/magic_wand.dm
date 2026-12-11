@@ -37,7 +37,8 @@
 	update_icon()
 	playsound(src.loc, 'modular_bluemoon/sound/items/lewd/toys/magicwand1.ogg', 25, 1)
 
-/obj/item/magicwand/AltClick(mob/user)
+/obj/item/magicwand/right_click_action(mob/user)
+	. = TRUE
 	if(!istype(user))
 		return
 	if(isliving(user))

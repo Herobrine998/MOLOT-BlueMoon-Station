@@ -164,7 +164,8 @@
 		ui = new(user, src, "Sleeper", name)
 		ui.open()
 
-/obj/machinery/sleeper/AltClick(mob/user)
+/obj/machinery/sleeper/right_click_action(mob/user)
+	. = TRUE
 	if(!user.canUseTopic(src, !issilicon(user)))
 		return
 	if(state_open)
@@ -174,7 +175,7 @@
 
 /obj/machinery/sleeper/examine(mob/user)
 	. = ..()
-	. += span_notice("Alt-click для того, чтобы [state_open ? "закрыть" : "открыть"].")
+	. += span_notice("ПКМ для того, чтобы [state_open ? "закрыть" : "открыть"].")
 
 /obj/machinery/sleeper/examine_display_content(mob/user)
 	. += "\

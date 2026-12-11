@@ -127,7 +127,8 @@
 		return
 	chassis.toggle_strafe()
 
-/obj/vehicle/sealed/mecha/AltClick(mob/living/user)
+/obj/vehicle/sealed/mecha/right_click_action(mob/living/user)
+	. = TRUE
 	if(!is_occupant(user))
 		open_maintenance_panel(user.get_idcard(TRUE), user)
 		return
@@ -143,10 +144,10 @@
 	. = ..()
 	if(is_occupant(user))
 		if(occupants[user] & VEHICLE_CONTROL_DRIVE)
-			LAZYSET(context[SCREENTIP_CONTEXT_ALT_LMB], INTENT_ANY, "Переключить боковое движение")
+			LAZYSET(context[SCREENTIP_CONTEXT_RMB], INTENT_ANY, "Переключить боковое движение")
 			return CONTEXTUAL_SCREENTIP_SET
 		return
-	LAZYSET(context[SCREENTIP_CONTEXT_ALT_LMB], INTENT_ANY, "Панель обслуживания (ID)")
+	LAZYSET(context[SCREENTIP_CONTEXT_RMB], INTENT_ANY, "Панель обслуживания (ID)")
 	if(held_item?.GetID())
 		LAZYSET(context[SCREENTIP_CONTEXT_LMB], INTENT_ANY, "Панель обслуживания")
 	else if(held_item && user.a_intent != INTENT_HARM)

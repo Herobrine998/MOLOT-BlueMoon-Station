@@ -21,7 +21,7 @@
 /obj/item/holochip/examine(mob/user)
 	. = ..()
 	. += "<span class='notice'>It's loaded with [credits] credit[( credits > 1 ) ? "s" : ""]</span>\n"+\
-	"<span class='notice'>Alt-Click to split.</span>"
+	span_notice("ПКМ позволяет разделить кредитный чип.")
 
 /obj/item/holochip/get_item_credit_value()
 	return credits
@@ -94,7 +94,8 @@
 		ID.insert_money_pile(src, user)
 		return STOP_ATTACK_PROC_CHAIN
 
-/obj/item/holochip/AltClick(mob/user)
+/obj/item/holochip/right_click_action(mob/user)
+	. = TRUE
 	if(!istype(user) || !user.canUseTopic(src, BE_CLOSE, ismonkey(user)))
 		return
 	var/split_amount = round(input(user,"How many credits do you want to extract from the holochip?") as null|num)

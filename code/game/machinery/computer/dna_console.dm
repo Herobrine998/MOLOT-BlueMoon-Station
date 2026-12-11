@@ -203,7 +203,8 @@
 	return ..()
 
 
-/obj/machinery/computer/scan_consolenew/AltClick(mob/user)
+/obj/machinery/computer/scan_consolenew/right_click_action(mob/user)
+	. = TRUE
 	// Make sure the user can interact with the machine.
 	if(!user.canUseTopic(src, !issilicon(user)))
 		return

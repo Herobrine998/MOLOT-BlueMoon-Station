@@ -398,7 +398,7 @@ GLOBAL_LIST_INIT(mod_link_digits, list("0", "1", "2", "3", "4", "5", "6", "7", "
 	. += span_notice("MODlink: [mod_link.get_display_name()]. Частота: [mod_link.frequency || "не задана"]. Батарея: [cell ? "[cell.percent()]%" : "отсутствует"].")
 	. += span_notice("Мультитул копирует частоту. Используйте в руке для переименования.")
 	if(removable_cell)
-		. += span_notice("Alt-клик извлекает батарею.")
+		. += span_notice("ПКМ извлекает батарею.")
 
 /obj/item/clothing/neck/link_scryer/attack_self(mob/user)
 	var/new_label = stripped_input(user, "Название устройства", "MODlink", label, MAX_NAME_LEN)
@@ -414,7 +414,8 @@ GLOBAL_LIST_INIT(mod_link_digits, list("0", "1", "2", "3", "4", "5", "6", "7", "
 	if(user.transferItemToLoc(item, src))
 		cell = item
 
-/obj/item/clothing/neck/link_scryer/AltClick(mob/user)
+/obj/item/clothing/neck/link_scryer/right_click_action(mob/user)
+	. = TRUE
 	if(!removable_cell || !cell || !user.canUseTopic(src, BE_CLOSE))
 		return
 	mod_link?.end_call()

@@ -10,12 +10,11 @@
 /obj/machinery/computer/prisoner/examine(mob/user)
 	. = ..()
 	if(contained_id)
-		. += "<span class='notice'><b>Alt-click</b> to eject the ID card.</span>"
+		. += span_notice("ПКМ извлекает ID-карту.")
 
 
 
-/obj/machinery/computer/prisoner/AltClick(mob/user)
-	..()
+/obj/machinery/computer/prisoner/right_click_action(mob/user)
 	id_eject(user)
 	return TRUE
 

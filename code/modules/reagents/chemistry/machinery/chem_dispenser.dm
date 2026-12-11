@@ -1924,8 +1924,7 @@
 		beaker = null
 	return ..()
 
-/obj/machinery/chem_dispenser/AltClick(mob/living/user)
-	. = ..()
+/obj/machinery/chem_dispenser/right_click_action(mob/living/user)
 	if(istype(user) && user.canUseTopic(src, BE_CLOSE, FALSE, NO_TK))
 		replace_beaker(user)
 		return TRUE

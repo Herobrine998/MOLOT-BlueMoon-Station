@@ -32,8 +32,7 @@
 	sleeve.color = sleevecolor
 	add_overlay(sleeve)
 
-/obj/item/fleshlight/AltClick(mob/user)
-	. = ..()
+/obj/item/fleshlight/right_click_action(mob/user)
 	if(!istype(user) || !user.canUseTopic(src, BE_CLOSE, FALSE, NO_TK))
 		return
 	customize(user)

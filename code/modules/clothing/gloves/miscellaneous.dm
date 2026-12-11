@@ -157,7 +157,8 @@
 
 	return NO_AUTO_CLICKDELAY_HANDLING | ATTACK_IGNORE_ACTION
 
-/obj/item/clothing/gloves/fingerless/pugilist/rapid/AltClick(mob/user)
+/obj/item/clothing/gloves/fingerless/pugilist/rapid/right_click_action(mob/user)
+	. = TRUE
 	var/input = stripped_input(user,"What do you want your battlecry to be? Max length of 6 characters.", ,"", 7)
 	if(input)
 		warcry = input

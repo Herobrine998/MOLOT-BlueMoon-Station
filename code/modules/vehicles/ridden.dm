@@ -17,7 +17,7 @@
 		if(!inserted_key)
 			. += "<span class='notice'>Put a key inside it by clicking it with the key.</span>"
 		else
-			. += "<span class='notice'>Alt-click [src] to remove the key.</span>"
+			. += span_notice("ПКМ извлекает ключ.")
 
 /obj/vehicle/ridden/generate_action_type(actiontype)
 	var/datum/action/vehicle/ridden/A = ..()
@@ -48,12 +48,11 @@
 		return
 	return ..()
 
-/obj/vehicle/ridden/AltClick(mob/user)
-	. = ..()
+/obj/vehicle/ridden/right_click_action(mob/user)
 	if(inserted_key && user.canUseTopic(src, BE_CLOSE, ismonkey(user)))
 		if(!is_occupant(user))
-			to_chat(user, "<span class='notice'>You must be riding the [src] to remove [src]'s key!</span>")
-			return
+			to_chat(user, span_notice("Ключ можно вынуть, только находясь на [src]."))
+			return TRUE
 		to_chat(user, "<span class='notice'>You remove \the [inserted_key] from \the [src].</span>")
 		inserted_key.forceMove(drop_location())
 		user.put_in_hands(inserted_key)

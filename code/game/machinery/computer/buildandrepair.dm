@@ -286,8 +286,8 @@
 			new /obj/item/stack/cable_coil(drop_location(), 5)
 	..()
 
-/obj/structure/frame/computer/AltClick(mob/user)
-	..()
+/obj/structure/frame/computer/right_click_action(mob/user)
+	. = TRUE
 	if(!isliving(user) || !user.canUseTopic(src, BE_CLOSE, ismonkey(user)))
 		return
 

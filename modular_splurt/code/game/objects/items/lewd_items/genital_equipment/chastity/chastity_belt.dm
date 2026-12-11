@@ -52,12 +52,12 @@
 			return FALSE
 	. = ..()
 
-/obj/item/clothing/underwear/chastity_belt/AltClick(mob/user)
+/obj/item/clothing/underwear/chastity_belt/right_click_action(mob/user)
 	if(belt && !bepis)
 		belt.belt = null
 		user.put_in_hands(belt)
 		belt = null
-	. = ..()
+		return TRUE
 
 /obj/item/clothing/underwear/chastity_belt/mob_can_equip(mob/living/M, mob/living/equipper, slot, disable_warning, bypass_equip_delay_self)
 	if(!belt)

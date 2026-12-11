@@ -23,7 +23,7 @@
 	. = ..()
 	if(circuit)
 		. += span_notice("Загружена плата: [circuit]")
-		. += span_notice("Alt-Click для извлечения платы.")
+		. += span_notice("ПКМ для извлечения платы.")
 	else
 		. += span_warning("Плата машинерии не загружена.")
 
@@ -55,14 +55,14 @@
 	else
 		return ..()
 
-/obj/item/warp_machine_beacon/AltClick(mob/user)
-	. = ..()
+/obj/item/warp_machine_beacon/right_click_action(mob/user)
 	if(!anchored && circuit && user.canUseTopic(src, TRUE, no_tk = TRUE, check_resting = FALSE))
 		if(!user.put_in_hands(circuit))
 			return
 		user.balloon_alert(user, "Извлечено")
 		circuit = null
 		update_appearance()
+		return TRUE
 
 /obj/item/warp_machine_beacon/proc/check_circuit(obj/item/circuitboard/board, silent = FALSE)
 	. = FALSE

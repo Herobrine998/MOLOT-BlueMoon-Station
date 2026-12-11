@@ -72,7 +72,7 @@
 
 /obj/machinery/self_actualization_device/examine(mob/user)
 	. = ..()
-	. += span_notice("Alt-Click для <b>включения</b> машины с пациентом внутри.")
+	. += span_notice("ПКМ для <b>включения</b> машины с пациентом внутри.")
 
 /obj/machinery/self_actualization_device/examine_display_content(mob/user)
 	. += "– Время процедуры: [DisplayTimeText(processing_time)]"
@@ -103,8 +103,8 @@
 	processing_time -= processing_time*speed_up_ratio
 	processing_time = max(round(processing_time), 1 SECONDS)
 
-/obj/machinery/self_actualization_device/AltClick(mob/user)
-	. = ..()
+/obj/machinery/self_actualization_device/right_click_action(mob/user)
+	. = TRUE
 	if(!powered() || !occupant || state_open || processing)
 		return FALSE
 	to_chat(user, "Вы запускаете процедуру Актуализации.")

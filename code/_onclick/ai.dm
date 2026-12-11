@@ -82,6 +82,8 @@
 		INVOKE_ASYNC(src, PROC_REF(set_waypoint), A)
 		return
 
+	if(modifiers[RIGHT_CLICK] && A.right_click_action(src))
+		return
 	A.attack_ai(src)
 
 /*

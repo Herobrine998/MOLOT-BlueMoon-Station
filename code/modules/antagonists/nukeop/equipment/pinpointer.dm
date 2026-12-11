@@ -77,7 +77,7 @@
 
 /obj/item/pinpointer/syndicate_cyborg
 	name = "cyborg syndicate pinpointer"
-	desc = "Встроенный трекер, настроенный на Диск Ядерной Аутентификации. ALT-ЛКМ переключает режим на поиск союзных оперативников."
+	desc = "Встроенный трекер, настроенный на Диск Ядерной Аутентификации. ПКМ переключает режим на поиск союзных оперативников."
 	flags_1 = NONE
 	var/mode = TRACK_NUKE_DISK
 
@@ -93,7 +93,7 @@
 /obj/item/pinpointer/syndicate_cyborg/examine(mob/user)
 	. = ..()
 	var/mode_name = (mode == TRACK_NUKE_DISK) ? "Диск Ядерной Аутентификации" : "союзных оперативников"
-	. += "Сейчас отслеживается: [mode_name]. ALT-ЛКМ переключает режим."
+	. += "Сейчас отслеживается: [mode_name]. ПКМ переключает режим."
 
 /obj/item/pinpointer/syndicate_cyborg/scan_for_target()
 	target = null
@@ -105,7 +105,8 @@
 			target = find_closest_syndicate_operative(src)
 	..()
 
-/obj/item/pinpointer/syndicate_cyborg/AltClick(mob/living/user)
+/obj/item/pinpointer/syndicate_cyborg/right_click_action(mob/living/user)
+	. = TRUE
 	switch_tracking_mode(user)
 
 /obj/item/pinpointer/syndicate_cyborg/proc/switch_tracking_mode(mob/living/user)

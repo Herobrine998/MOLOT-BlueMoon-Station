@@ -18,8 +18,8 @@
 	. = ..()
 	AddComponent(uplink_component, owner, FALSE, TRUE, uplink_flag, tc_amount)
 
-/obj/item/inteq/uplink/AltClick(mob/user)
-	. = ..()
+/obj/item/inteq/uplink/right_click_action(mob/user)
+	. = TRUE
 	var/pred = alert("Сжечь Аплинк?","Аплинк", "Да", "Нет")
 	if(pred == "Да")
 		to_chat(user, span_warning("Аплинк превращается в пепел на ваших глазах."))
@@ -60,8 +60,8 @@
 	. = ..()
 	AddComponent(/datum/component/uplink/syndicate, owner, FALSE, TRUE, uplink_flag, tc_amount, syndicate)
 
-/obj/item/syndicate_uplink/AltClick(mob/user)
-	. = ..()
+/obj/item/syndicate_uplink/right_click_action(mob/user)
+	. = TRUE
 	var/pred = alert("Сжечь Аплинк?","Аплинк", "Да", "Нет")
 	if(pred == "Да")
 		to_chat(user, span_warning("Аплинк превращается в пепел на ваших глазах."))
@@ -112,8 +112,8 @@
 	. = ..()
 	AddComponent(/datum/component/uplink/syndicate, owner, FALSE, TRUE, uplink_flag, tc_amount, syndicate)
 
-/obj/item/syndicate_uplink_high/AltClick(mob/user)
-	. = ..()
+/obj/item/syndicate_uplink_high/right_click_action(mob/user)
+	. = TRUE
 	var/pred = alert("Сжечь Аплинк?","Аплинк", "Да", "Нет")
 	if(pred == "Да")
 		to_chat(user, span_warning("Аплинк превращается в пепел на ваших глазах."))

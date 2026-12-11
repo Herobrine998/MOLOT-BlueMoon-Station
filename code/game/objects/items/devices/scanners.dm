@@ -113,7 +113,7 @@ GENETICS SCANNER
 /obj/item/healthanalyzer/examine(mob/user)
 	. = ..()
 	. += span_notice("Результаты обследования [user.client?.prefs?.health_analyzer_chat ? "выдаются текстовым отчётом" : "отображаются на медицинском дисплее"].")
-	. += span_notice("<b>Alt-клик</b> меняет способ отображения на всех ваших анализаторах.")
+	. += span_notice("<b>ПКМ</b> меняет способ отображения на всех ваших анализаторах.")
 	if(last_msg)
 		. += span_notice("Сохранён отчёт от [last_scan_time]. Используйте анализатор в руке, чтобы открыть его.")
 	if(advanced)
@@ -122,8 +122,8 @@ GENETICS SCANNER
 		. += econ_discharge_examine()
 
 
-/obj/item/healthanalyzer/AltClick(mob/user)
-	. = ..()
+/obj/item/healthanalyzer/right_click_action(mob/user)
+	. = TRUE
 	if(!isliving(user) || !user.canUseTopic(src, BE_CLOSE) || !user.client?.prefs)
 		return
 	user.client.prefs.health_analyzer_chat = !user.client.prefs.health_analyzer_chat
@@ -254,7 +254,7 @@ GENETICS SCANNER
 	. = ..()
 	if(!isliving(user))
 		return
-	LAZYSET(context[SCREENTIP_CONTEXT_ALT_LMB], INTENT_ANY, "Сменить формат отчёта")
+	LAZYSET(context[SCREENTIP_CONTEXT_RMB], INTENT_ANY, "Сменить формат отчёта")
 	if(user.is_holding(src))
 		LAZYSET(context[SCREENTIP_CONTEXT_LMB], INTENT_ANY, "Открыть последний отчёт")
 	return CONTEXTUAL_SCREENTIP_SET
@@ -1169,7 +1169,7 @@ GENETICS SCANNER
 
 /obj/item/analyzer/examine(mob/user)
 	. = ..()
-	. += "<span class='notice'>Alt-click для активации функций барометра.</span>"
+	. += span_notice("ПКМ включает барометр.")
 
 /obj/item/analyzer/suicide_act(mob/living/carbon/user)
 	user.visible_message("<span class='suicide'>[user] начинает анализировать себя с помощью [src]! Экран показывает, что [user.ru_who()] мертв[user.ru_a()]!</span>")
@@ -1270,8 +1270,7 @@ GENETICS SCANNER
 
 	scan_turf(user, location)
 
-/obj/item/analyzer/AltClick(mob/user) //Barometer output for measuring when the next storm happens
-	. = ..()
+/obj/item/analyzer/right_click_action(mob/user)
 
 	if(user.canUseTopic(src))
 		. = TRUE
@@ -1435,7 +1434,7 @@ GENETICS SCANNER
 	to_chat(user, examine_block(results))
 
 /obj/item/analyzer/ranged
-	desc = "A hand-held scanner which uses advanced spectroscopy and infrared readings to analyze gases as a distance. Alt-Click to use the built in barometer function."
+	desc = "Ручной сканер анализирует газы на расстоянии с помощью спектроскопии и инфракрасных датчиков. ПКМ включает встроенный барометр."
 	name = "long-range analyzer"
 	icon = 'icons/obj/device.dmi'
 	icon_state = "ranged_analyzer"

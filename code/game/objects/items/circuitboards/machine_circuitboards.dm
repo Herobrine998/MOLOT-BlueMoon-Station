@@ -1326,13 +1326,14 @@
 /obj/item/circuitboard/machine/dish_drive/examine(mob/user)
 	. = ..()
 	. += "<span class='notice'>Its suction function is [suction ? "enabled" : "disabled"]. Use it in-hand to switch.</span>"
-	. += "<span class='notice'>Its disposal auto-transmit function is [transmit ? "enabled" : "disabled"]. Alt-click it to switch.</span>"
+	. += span_notice("Автоматическая отправка в мусоропровод [transmit ? "включена" : "выключена"]. ПКМ переключает режим.")
 
 /obj/item/circuitboard/machine/dish_drive/attack_self(mob/living/user)
 	suction = !suction
 	to_chat(user, "<span class='notice'>You [suction ? "enable" : "disable"] the board's suction function.</span>")
 
-/obj/item/circuitboard/machine/dish_drive/AltClick(mob/living/user)
+/obj/item/circuitboard/machine/dish_drive/right_click_action(mob/living/user)
+	. = TRUE
 	if(!user.Adjacent(src))
 		return
 	transmit = !transmit

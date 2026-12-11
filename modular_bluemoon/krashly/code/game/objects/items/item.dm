@@ -215,7 +215,7 @@
 	desc = "Покрылась пылью и кажется заполнена странными рунами."
 	icon = 'modular_bluemoon/krashly/icons/obj/alchemist.dmi'
 
-/obj/item/paper/book_alch/AltClick(mob/living/user, obj/item/I)
+/obj/item/paper/book_alch/right_click_action(mob/living/user)
 	if(!user.canUseTopic(src, BE_CLOSE))
 		return
 	if(istype(src, /obj/item/paper/carbon))
@@ -226,9 +226,10 @@
 	//Origami Master
 	var/datum/action/innate/origami/origami_action = locate() in user.actions
 	if(origami_action?.active)
-		make_plane(user, I, /obj/item/paperplane/syndicate)
+		make_plane(user, null, /obj/item/paperplane/syndicate)
 	else
-		make_plane(user, I, /obj/item/paperplane/book_alch)
+		make_plane(user, null, /obj/item/paperplane/book_alch)
+	return TRUE
 
 /obj/item/paperplane/book_alch
 	name = "Alchemist's Book"

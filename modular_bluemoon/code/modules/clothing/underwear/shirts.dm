@@ -6,8 +6,7 @@
     var/togglename = null
     var/suittoggled = FALSE
 
-/obj/item/clothing/underwear/shirt/toggle/AltClick(mob/user)
-    . = ..()
+/obj/item/clothing/underwear/shirt/toggle/right_click_action(mob/user)
     if(!user.canUseTopic(src, BE_CLOSE, ismonkey(user)))
         return
     suit_toggle(user)
@@ -39,7 +38,7 @@
 
 /obj/item/clothing/underwear/shirt/toggle/examine(mob/user)
     . = ..()
-    . += "Alt-клик, чтобы изменить [togglename] на [src]."
+    . += "ПКМ, чтобы изменить [togglename] на [src]."
 
 //Copypaste ends
 

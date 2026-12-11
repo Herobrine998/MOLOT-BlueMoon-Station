@@ -441,7 +441,7 @@
 	. += span_notice("Внутри [src] <b>[mails.len ? mails.len : "нет"]</b> писем и посылок.")
 	. += span_notice("Вы можете загрузить письма внутрь вручную или при помощи <i>мешка для писем</i>, которым их можно и выгружать.")
 	. += span_notice("Вы можете свернуть этот автомат при помощи <b>гаечного ключа</b>.")
-	. += span_notice("Вы можете сбросить все письма и посылки при помощи <b>Alt+Click</b>.")
+	. += span_notice("Вы можете сбросить все письма и посылки при помощи <b>ПКМ</b>.")
 
 	if(mails.len && istype(user, /mob/living/carbon/human))
 		var/mob/living/carbon/human/checker = user
@@ -539,8 +539,8 @@
 	else
 		checker.visible_message(span_warning("[checker] прикладывает палец к сканеру [src], но внутри не оказывается посылок для н[checker.ru_ego()]..."))
 
-/obj/machinery/mailmat/AltClick(mob/user)
-	. = ..()
+/obj/machinery/mailmat/right_click_action(mob/user)
+	. = TRUE
 	if(!istype(user, /mob/living/carbon/human))
 		return
 	if(!user.canUseTopic(src, BE_CLOSE))

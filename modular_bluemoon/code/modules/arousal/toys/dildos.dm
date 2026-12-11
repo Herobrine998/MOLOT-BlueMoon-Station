@@ -346,10 +346,10 @@
 	. = ..()
 	if(messy)
 		. += "Почему она липкая?"
-	. += span_notice("Alt-Click - Что делает эта кнопка?")
+	. += span_notice("ПКМ - Что делает эта кнопка?")
 
-/obj/item/screwdriver/dildo/AltClick(mob/user)
-	. = ..()
+/obj/item/screwdriver/dildo/right_click_action(mob/user)
+	. = TRUE
 	toggle(user)
 
 /obj/item/screwdriver/dildo/attack_self(mob/living/carbon/human/user as mob)

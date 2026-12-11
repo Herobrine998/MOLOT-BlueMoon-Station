@@ -51,7 +51,7 @@
 		. += span_notice("В процессе имплантации [icon2html(stored_organ, usr)] [stored_organ.name] в [occupant].")
 	else if(stored_organ && (in_range(user, src) || isobserver(user)))
 		. += span_notice("Внутрь загружен и подготовлен к установке [icon2html(stored_organ, usr)] [stored_organ.name].")
-		. += "Alt-click для извлечения органа или имплантата."
+		. += "ПКМ для извлечения органа или имплантата."
 
 /obj/machinery/autodoc/examine_display_content(mob/user)
 	. += span_notice("\
@@ -210,12 +210,12 @@
 			open_machine(user)
 		return TRUE
 
-/obj/machinery/autodoc/AltClick(mob/user)
-	. = ..()
+/obj/machinery/autodoc/right_click_action(mob/user)
 	if(stored_organ && !processing && occupant != user)
 		user.put_in_hands(stored_organ)
 		to_chat(user, span_notice("Вы извлекли [icon2html(stored_organ, user)] [stored_organ.name] из [src]."))
 		stored_organ = null
+		return TRUE
 
 /obj/machinery/autodoc/update_icon()
 	overlays.Cut()

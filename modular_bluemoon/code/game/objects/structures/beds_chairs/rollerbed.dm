@@ -65,7 +65,7 @@
 	. = ..()
 	if(cell)
 		. += span_notice("Cell charge: [round(cell.percent())]%")
-		. += span_notice("Alt-click to remove the cell.")
+		. += span_notice("ПКМ извлекает батарею.")
 	else
 		. += span_warning("No cell installed.")
 
@@ -90,12 +90,12 @@
 		var/easing_direction = stasis_enabled ? EASE_OUT : EASE_IN
 		animate(mattress_overlay, alpha = new_alpha, time = 50, easing = CUBIC_EASING|easing_direction)
 
-/obj/structure/bed/roller/stasis/AltClick(mob/user)
-	. = ..()
+/obj/structure/bed/roller/stasis/right_click_action(mob/user)
 	if(cell && user && user != get_occupant() && Adjacent(user) && user.can_hold_items())
 		user.put_in_hands(cell)
 		cell.update_appearance()
 		cell = null
+		return TRUE
 
 /obj/structure/bed/roller/stasis/attackby(obj/item/W, mob/user, params)
 	if(!iscarbon(user))
@@ -185,7 +185,7 @@
 	. = ..()
 	if(cell)
 		. += span_notice("Cell charge: [round(cell.percent())]%")
-		. += span_notice("Alt-click to remove the cell.")
+		. += span_notice("ПКМ извлекает батарею.")
 	else
 		. += span_warning("No cell installed.")
 
@@ -201,12 +201,12 @@
 		return
 	return ..()
 
-/obj/item/roller/stasis/AltClick(mob/user)
-	. = ..()
-	if(user && Adjacent(user) && user.can_hold_items())
+/obj/item/roller/stasis/right_click_action(mob/user)
+	if(cell && user && Adjacent(user) && user.can_hold_items())
 		user.put_in_hands(cell)
 		cell.update_appearance()
 		cell = null
+		return TRUE
 
 /obj/item/roller/stasis/deploy_roller(mob/user, atom/location)
 	. = new rollertype(location, cell)

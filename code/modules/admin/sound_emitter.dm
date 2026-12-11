@@ -42,7 +42,7 @@
 	. += "<span class='boldnotice'>Range:</span> [emitter_range]</span>"
 	. += "<b>Sound is playing at [sound_volume]% volume.</b>"
 	if(user.client.holder)
-		. += "<b>Alt-click it to quickly activate it!</b>"
+		. += "Активируйте звук нажатием ПКМ."
 
 //ATTACK GHOST IGNORING PARENT RETURN VALUE
 /obj/effect/sound_emitter/attack_ghost(mob/user)
@@ -51,7 +51,8 @@
 		return
 	edit_emitter(user)
 
-/obj/effect/sound_emitter/AltClick(mob/user)
+/obj/effect/sound_emitter/right_click_action(mob/user)
+	. = TRUE
 	if(check_rights_for(user.client, R_SOUNDS))
 		activate(user)
 		to_chat(user, "<span class='notice'>Sound emitter activated.</span>", confidential = TRUE)

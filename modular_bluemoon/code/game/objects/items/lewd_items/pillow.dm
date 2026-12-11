@@ -403,10 +403,10 @@ GLOBAL_DATUM_INIT(pillow_piles, /datum/pillow_pile_helper, new)
 
 /obj/structure/bed/pillow_tiny/examine(mob/user)
 	. = ..()
-	. += span_notice("<b>Alt-click</b>, чтобы забрать подушку.")
+	. += span_notice("<b>ПКМ</b>, чтобы забрать подушку.")
 
-/obj/structure/bed/pillow_tiny/AltClick(mob/user)
-	. = ..()
+/obj/structure/bed/pillow_tiny/right_click_action(mob/user)
+	. = TRUE
 	GLOB.pillow_piles.detach(src, user)
 
 /obj/structure/bed/pillow_tiny/post_buckle_mob(mob/living/M)
@@ -515,12 +515,12 @@ GLOBAL_DATUM_INIT(pillow_piles, /datum/pillow_pile_helper, new)
 
 /obj/structure/bed/pillow_large/examine(mob/user)
 	. = ..()
-	. += span_notice("<b>Alt-click</b>, чтобы забрать подушку.")
+	. += span_notice("<b>ПКМ</b>, чтобы забрать подушку.")
 
 /obj/structure/bed/pillow_large/update_overlays()
 	. = ..()
 	. += mutable_appearance(icon, "[icon_state]_armrest", ABOVE_MOB_LAYER, src, appearance_flags = KEEP_APART)
 
-/obj/structure/bed/pillow_large/AltClick(mob/user)
-	. = ..()
+/obj/structure/bed/pillow_large/right_click_action(mob/user)
+	. = TRUE
 	GLOB.pillow_piles.detach(src, user)

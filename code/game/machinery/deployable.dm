@@ -176,10 +176,9 @@
 
 /obj/item/grenade/barrier/examine(mob/user)
 	. = ..()
-	. += "<span class='notice'>Alt-click для переключения режимов.</span>"
+	. += span_notice("ПКМ для переключения режимов.")
 
-/obj/item/grenade/barrier/AltClick(mob/living/carbon/user)
-	. = ..()
+/obj/item/grenade/barrier/right_click_action(mob/living/carbon/user)
 	if(!istype(user) || !user.canUseTopic(src, BE_CLOSE))
 		return
 	toggle_mode(user)

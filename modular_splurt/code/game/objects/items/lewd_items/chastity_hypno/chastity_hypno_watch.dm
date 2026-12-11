@@ -72,7 +72,8 @@
 	hypno(subject)
 	subject = null
 
-/obj/item/chastity_hypno/watch/AltClick(mob/user)
+/obj/item/chastity_hypno/watch/right_click_action(mob/user)
+	. = TRUE
 	if(icon_state == "pocketwatch")
 		icon_state = "pocketwatch_closed"
 		item_state = "pocketwatch_closed"

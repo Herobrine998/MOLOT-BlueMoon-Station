@@ -29,7 +29,7 @@
 /obj/machinery/dish_drive/examine(mob/user)
 	. = ..()
 	if(user.Adjacent(src))
-		. += "<span class='notice'>Alt-click it to beam its contents to any nearby disposal bins.</span>"
+		. += span_notice("ПКМ отправляет содержимое в ближайшие мусоропроводы.")
 
 /obj/machinery/dish_drive/on_attack_hand(mob/living/user, act_intent = user.a_intent, unarmed_attack_flags)
 	if(!contents.len)
@@ -96,8 +96,8 @@
 	to_chat(user, "<span class='notice'>You send a disposal transmission signal to [src].</span>")
 	do_the_dishes(TRUE)
 
-/obj/machinery/dish_drive/AltClick(mob/living/user)
-	. = ..()
+/obj/machinery/dish_drive/right_click_action(mob/living/user)
+	. = TRUE
 	if(user.canUseTopic(src, !hasSiliconAccessInArea(user)))
 		do_the_dishes(TRUE)
 		return TRUE

@@ -1,6 +1,6 @@
 /obj/item/supplypod_beacon
 	name = "Supply Pod Beacon"
-	desc = "A device that can be linked to an Express Supply Console for precision supply pod deliveries. Alt-click to remove link."
+	desc = "Маяк для точной доставки капсул снабжения. Подключается к консоли экспресс-доставки. ПКМ разрывает связь."
 	icon = 'icons/obj/device.dmi'
 	icon_state = "supplypod_beacon"
 	item_state = "radio"
@@ -50,7 +50,7 @@
 	if(!express_console)
 		. += "<span class='notice'>[src] is not currently linked to a Express Supply console.</span>"
 	else
-		. += "<span class='notice'>Alt-click to unlink it from the Express Supply console.</span>"
+		. += span_notice("ПКМ разрывает связь с консолью экспресс-доставки.")
 
 /obj/item/supplypod_beacon/Destroy()
 	if(express_console)
@@ -76,8 +76,7 @@
 		update_status(SP_READY)
 	to_chat(user, "<span class='notice'>[src] linked to [C].</span>")
 
-/obj/item/supplypod_beacon/AltClick(mob/user)
-	. = ..()
+/obj/item/supplypod_beacon/right_click_action(mob/user)
 	if (!user.canUseTopic(src, !hasSiliconAccessInArea(user)))
 		return
 	if (express_console)

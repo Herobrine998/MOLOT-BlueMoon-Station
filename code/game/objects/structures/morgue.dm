@@ -159,10 +159,9 @@ GLOBAL_LIST_EMPTY(bodycontainers) //Let them act as spawnpoints for revenants an
 
 /obj/structure/bodycontainer/morgue/examine(mob/user)
 	. = ..()
-	. += "<span class='notice'>The speaker is [beeper ? "enabled" : "disabled"]. Alt-click to toggle it.</span>"
+	. += span_notice("Динамик [beeper ? "включён" : "выключен"]. ПКМ переключает его.")
 
-/obj/structure/bodycontainer/morgue/AltClick(mob/user)
-	. = ..()
+/obj/structure/bodycontainer/morgue/right_click_action(mob/user)
 	if(!user.canUseTopic(src, !hasSiliconAccessInArea(user)))
 		return
 	beeper = !beeper

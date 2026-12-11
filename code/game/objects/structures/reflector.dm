@@ -39,7 +39,7 @@
 		. += "It is set to [rotation_angle] degrees, and the rotation is [can_rotate ? "unlocked" : "locked"]."
 		if(!admin)
 			if(can_rotate)
-				. += "<span class='notice'>Alt-click to adjust its direction.</span>"
+				. += span_notice("ПКМ меняет направление отражателя.")
 			else
 				. += "<span class='notice'>Use screwdriver to unlock the rotation.</span>"
 
@@ -171,8 +171,7 @@
 		setAngle(SIMPLIFY_DEGREES(new_angle))
 	return TRUE
 
-/obj/structure/reflector/AltClick(mob/user)
-	. = ..()
+/obj/structure/reflector/right_click_action(mob/user)
 	if(!user.canUseTopic(src, BE_CLOSE, ismonkey(user)))
 		return
 	else if(finished)

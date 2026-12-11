@@ -1316,7 +1316,7 @@
 	to_chat(user, span_notice("Ты поворачиваешь [src.name]."))
 	return TRUE
 
-/obj/item/toy/desk/AltClick(mob/user)
+/obj/item/toy/desk/right_click_action(mob/user)
 	rotate(user)
 	return TRUE
 

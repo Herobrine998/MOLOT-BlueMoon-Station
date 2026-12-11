@@ -751,14 +751,14 @@ BLUEMOON REMOVAL END */
 
 /obj/machinery/computer/reactor/pump
 	name = "Reactor inlet valve computer"
-	desc = "A computer which controls valve settings on an advanced gas cooled reactor. Alt click it to remotely set pump pressure."
+	desc = "Компьютер управляет клапанами газоохлаждаемого реактора. ПКМ позволяет удалённо настроить давление насоса."
 	icon_screen = "rbmk_input"
 	id = "rbmk_input"
 	var/datum/radio_frequency/radio_connection
 	var/on = FALSE
 
-/obj/machinery/computer/reactor/pump/AltClick(mob/user)
-	. = ..()
+/obj/machinery/computer/reactor/pump/right_click_action(mob/user)
+	. = TRUE
 	var/newPressure = input(user, "Set new output pressure (kPa)", "Remote pump control", null) as num
 	if(!newPressure)
 		return

@@ -22,7 +22,7 @@
 
 /obj/machinery/stasis/examine(mob/user)
 	. = ..()
-	. += span_notice("Alt-click для [stasis_enabled ? "выключения" : "включения"] машины.")
+	. += span_notice("ПКМ для [stasis_enabled ? "выключения" : "включения"] машины.")
 
 /obj/machinery/stasis/proc/play_power_sound()
 	var/_running = stasis_running()
@@ -34,8 +34,7 @@
 			playsound(src, 'sound/machines/synth_no.ogg', 50, TRUE, frequency = sound_freq)
 		last_stasis_sound = _running
 
-/obj/machinery/stasis/AltClick(mob/user)
-	. = ..()
+/obj/machinery/stasis/right_click_action(mob/user)
 	if(!can_interact(user))
 		return
 	if(COOLDOWN_FINISHED(src, stasis_can_toggle) && user.canUseTopic(src, !issilicon(user)))
@@ -47,6 +46,7 @@
 					span_hear("Вы слышите как машина неподалёку [stasis_enabled ? "включается" : "выключается"]."))
 		play_power_sound()
 		update_appearance()
+		return TRUE
 
 /obj/machinery/stasis/Exited(atom/movable/gone, atom/newloc)
 	if(gone == occupant)

@@ -34,7 +34,8 @@
 		playsound(source = src, soundin = 'modular_bluemoon/sound/machines/terminal/terminal_prompt_deny.ogg', vol = 20, vary = FALSE, ignore_walls = FALSE)
 		balloon_alert_to_viewers("offline")
 
-/obj/item/broadcast_camera/AltClick(mob/user)
+/obj/item/broadcast_camera/right_click_action(mob/user)
+	. = TRUE
 	broadcast_name = tgui_input_text(user = user, title = "Broadcast Name", message = "What will be the name of your broadcast?", default = "[broadcast_name]", max_length = MAX_CHARTER_LEN)
 
 /obj/item/broadcast_camera/examine(mob/user)

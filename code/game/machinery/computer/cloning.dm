@@ -177,8 +177,8 @@
 	else
 		return ..()
 
-/obj/machinery/computer/cloning/AltClick(mob/user)
-	. = ..()
+/obj/machinery/computer/cloning/right_click_action(mob/user)
+	. = TRUE
 	EjectDisk(user)
 
 /obj/machinery/computer/cloning/proc/EjectDisk(mob/user)

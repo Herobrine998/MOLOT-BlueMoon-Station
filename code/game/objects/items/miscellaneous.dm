@@ -279,16 +279,14 @@
 	return plushie_list
 
 // BLUEMOON ADD START
-/obj/item/choice_beacon/box/plushie/AltClick(mob/user)
-	. = ..()
-	if(!user)
-		return .
+/obj/item/choice_beacon/box/plushie/right_click_action(mob/user)
 	if(user.get_active_held_item() == src && canUseBeacon(user))
 		generate_options(user, TRUE)
+		return TRUE
 
 /obj/item/choice_beacon/box/plushie/examine(mob/user)
 	. = ..()
-	. += span_notice("Alt-click in active hand to show radial menu.")
+	. += span_notice("ПКМ по предмету в активной руке открывает круговое меню.")
 // BLUEMOON ADD END
 
 /// Don't allow these special ones (you can still get narplush/hugbox)

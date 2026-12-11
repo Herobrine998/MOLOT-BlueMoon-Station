@@ -63,7 +63,7 @@
 		. += "<span class='notice'>Drag and drop the [src] to free your pets.</span>"
 		. += "<span class='notice'>Activate it in your hand to [open ? "close" : "open"] its [entrance_name].</span>"
 		if(!open)
-			. += "<span class='notice'>Alt-click to [locked ? "unlock" : "lock"] its [entrance_name].</span>"
+			. += span_notice("ПКМ [locked ? "отпирает" : "запирает"] [entrance_name].")
 
 /obj/item/pet_carrier/attack_self(mob/living/user)
 	if(open)
@@ -79,8 +79,7 @@
 		open = TRUE
 	update_icon()
 
-/obj/item/pet_carrier/AltClick(mob/living/user)
-	. = ..()
+/obj/item/pet_carrier/right_click_action(mob/living/user)
 	if(open || !user.canUseTopic(src, BE_CLOSE))
 		return
 	locked = !locked

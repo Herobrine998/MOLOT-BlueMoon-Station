@@ -33,7 +33,7 @@
 /obj/machinery/aug_manipulator/examine(mob/user)
 	. = ..()
 	if(storedpart)
-		. += "<span class='notice'>Alt-click to eject the limb.</span>"
+		. += span_notice("ПКМ извлекает конечность.")
 
 /obj/machinery/aug_manipulator/Initialize(mapload)
 	initial_icon_state = initial(icon_state)
@@ -145,8 +145,7 @@
 	else
 		to_chat(user, "<span class='notice'>[src] is empty.</span>")
 
-/obj/machinery/aug_manipulator/AltClick(mob/living/user)
-	..()
+/obj/machinery/aug_manipulator/right_click_action(mob/living/user)
 	if(!user.canUseTopic(src))
 		return
 	eject_part(user)

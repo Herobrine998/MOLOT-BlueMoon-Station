@@ -190,8 +190,8 @@
 			mode = ERASER_MODE_MOB
 	user.balloon_alert(user, "Now erase only: [mode_desc[mode]]")
 
-/obj/item/debug/eraser/AltClick(mob/user)
-	. = ..()
+/obj/item/debug/eraser/right_click_action(mob/user)
+	. = TRUE
 	if(!rights_check(user) || !Adjacent(user))
 		return
 	mass_mode = !mass_mode

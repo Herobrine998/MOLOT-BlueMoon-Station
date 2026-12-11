@@ -500,7 +500,7 @@ GLOBAL_LIST_INIT(air_alarm_modes, init_air_alarm_modes())
 
 /obj/machinery/airalarm/add_context(atom/source, list/context, obj/item/held_item, mob/living/user)
 	. = ..()
-	LAZYSET(context[SCREENTIP_CONTEXT_ALT_LMB], INTENT_ANY, locked ? "Разблокировать" : "Заблокировать")
+	LAZYSET(context[SCREENTIP_CONTEXT_RMB], INTENT_ANY, locked ? "Разблокировать" : "Заблокировать")
 	return CONTEXTUAL_SCREENTIP_SET
 
 /obj/machinery/airalarm/Destroy()
@@ -521,7 +521,7 @@ GLOBAL_LIST_INIT(air_alarm_modes, init_air_alarm_modes())
 		if(1)
 			. += "<span class='notice'>Отсутствует проводка.</span>"
 		if(2)
-			. += "<span class='notice'>Alt-click, чтобы [locked ? "раз" : "за"]блокировать интерфейс.</span>"
+			. += span_notice("ПКМ, чтобы [locked ? "раз" : "за"]блокировать интерфейс.")
 	. += "<span class='notice'>Текущий уровень угрозы: <b><u>[SECURITY_LEVEL_COLORED_UPPERTEXT(GLOB.security_level)]</u></b>.</span>"
 
 /obj/machinery/airalarm/ui_status(mob/user)
@@ -1328,8 +1328,7 @@ GLOBAL_LIST_INIT(air_alarm_modes, init_air_alarm_modes())
 			return TRUE
 	return FALSE
 
-/obj/machinery/airalarm/AltClick(mob/user)
-	. = ..()
+/obj/machinery/airalarm/right_click_action(mob/user)
 	if(!user.canUseTopic(src, !hasSiliconAccessInArea(user)) || !isturf(loc))
 		return
 	togglelock(user)

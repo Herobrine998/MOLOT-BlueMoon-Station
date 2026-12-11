@@ -469,8 +469,8 @@
 	log_admin("[key_name(usr)] emagged [src] at [AREACOORD(src)]")
 	update_static_data(user)
 
-/obj/machinery/limbgrower/AltClick(mob/living/user)
-	. = ..()
+/obj/machinery/limbgrower/right_click_action(mob/living/user)
+	. = TRUE
 	eject_disk(user)
 
 /obj/machinery/limbgrower/proc/eject_disk(mob/user)

@@ -56,9 +56,10 @@
 /obj/item/clothing/underwear/briefs/strapon/examine(mob/user)
 	. = ..()
 	. += "There is a <span class='notice'>[attached_dildo.name]</span> attached to it." //BLUEMOON EDIT
-	. += span_notice("Alt-Click \the [src.name] to separate the strap and dildo.")
+	. += span_notice("ПКМ разъединяет ремень и насадку.")
 
-/obj/item/clothing/underwear/briefs/strapon/AltClick(mob/living/user, obj/item/I)
+/obj/item/clothing/underwear/briefs/strapon/right_click_action(mob/living/user)
+	. = TRUE
 	to_chat(user, span_userlove("You separate the dildo from the strap."))
 	var/obj/item/strapon_strap/new_strapon_strap = new /obj/item/strapon_strap(user.loc)
 	//BLUEMOON EDIT START

@@ -61,13 +61,13 @@
 	var/datum/material/glass_material_datum = /datum/material/glass
 	/// Emergency package installed explicitly by a window spawner or RCD.
 	var/airbag_installed = FALSE
-	/// Prevent two simultaneous Alt-clicks from removing the same package twice.
+	// Один пакет можно снять только одним нажатием ПКМ.
 	var/airbag_disarming = FALSE
 
 /obj/structure/window/examine(mob/user)
 	. = ..()
 	if(airbag_installed)
-		. += span_warning("Мигающий красный индикатор указывает на установленный аирбаг. <b>Alt-клик</b>, чтобы обезвредить и снять его.")
+		. += span_warning("Мигающий красный индикатор указывает на установленный аирбаг. <b>ПКМ</b>, чтобы обезвредить и снять его.")
 	if(electrochromatic_status != NOT_ELECTROCHROMATIC)
 		. += "<span class='notice'>The window has electrochromatic circuitry on it.</span>"
 	if(reinf)
@@ -928,9 +928,9 @@
 	airbag_installed = FALSE
 	new /obj/item/airbag_module/immediate_arm(get_turf(src))
 
-/obj/structure/window/AltClick(mob/user)
+/obj/structure/window/right_click_action(mob/user)
 	if(!airbag_installed)
-		return ..()
+		return FALSE
 	if(airbag_disarming || !isliving(user) || !user.canUseTopic(src, BE_CLOSE, FALSE, TRUE, FALSE))
 		return
 	airbag_disarming = TRUE

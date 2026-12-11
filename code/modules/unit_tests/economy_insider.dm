@@ -364,7 +364,7 @@
 	var/obj/item/card/emag/emag = allocate(/obj/item/card/emag)
 	hacker.put_in_hands(emag)
 	var/uses = emag.uses
-	caster.AltClick(hacker)
+	caster.right_click_action(hacker)
 	TEST_ASSERT(!caster.issue_press_release(hacker, company, TRUE), "Релиз с невзломанного ньюскастера")
 	var/saved_round_type = GLOB.round_type
 	GLOB.round_type = ROUNDTYPE_DYNAMIC_LIGHT
@@ -379,8 +379,8 @@
 	TEST_ASSERT_EQUAL(emag.uses, uses - 1, "Взлом не потратил заряд")
 	emag.melee_attack_chain(hacker, caster)
 	TEST_ASSERT_EQUAL(emag.uses, uses - 1, "Повторный взлом потратил заряд")
-	caster.AltClick(hacker)
-	TEST_ASSERT(caster.econ_hacked && !length(SSmarket.press_released), "Alt-клик без выбора выпустил релиз")
+	caster.right_click_action(hacker)
+	TEST_ASSERT(caster.econ_hacked && !length(SSmarket.press_released), "ПКМ без выбора выпустил релиз")
 	caster.set_machine_stat(NOPOWER)
 	TEST_ASSERT(!caster.issue_press_release(hacker, company, TRUE), "Релиз с обесточенного ньюскастера")
 	caster.set_machine_stat(0)

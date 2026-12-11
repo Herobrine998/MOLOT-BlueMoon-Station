@@ -399,7 +399,7 @@
 	return TRUE
 
 /obj/machinery/newscaster
-	/// Перепрошит емагом: Alt-клик отправляет один фальшивый пресс-релиз
+	// Перепрошит емагом: ПКМ отправляет один фальшивый пресс-релиз
 	var/econ_hacked = FALSE
 
 /obj/machinery/newscaster/emag_act(mob/user)
@@ -414,7 +414,7 @@
 	if(!econ_knows_crime_tools(user))
 		to_chat(user, span_warning("[src] мигает и перезагружается."))
 		return TRUE
-	to_chat(user, span_warning("Вы перепрошиваете [src]. Alt-клик по нему отправит один фальшивый пресс-релиз в \"[MARKET_NEWS_CHANNEL]\": цена выбранной компании сдвинется на ближайшей котировке, а через [DisplayTimeText(SSeconomy.settings.press_release_refute_minutes MINUTES)] после выхода NT опровергнет новость, вернёт цену и назовёт место ньюскастера. Мультитул сбрасывает прошивку."))
+	to_chat(user, span_warning("Вы перепрошиваете [src]. ПКМ по нему отправит один фальшивый пресс-релиз в \"[MARKET_NEWS_CHANNEL]\": цена выбранной компании сдвинется на ближайшей котировке, а через [DisplayTimeText(SSeconomy.settings.press_release_refute_minutes MINUTES)] после выхода NT опровергнет новость, вернёт цену и назовёт место ньюскастера. Мультитул сбрасывает прошивку."))
 	return TRUE
 
 /obj/machinery/newscaster/examine(mob/user)
@@ -422,8 +422,7 @@
 	if(econ_hacked)
 		. += span_warning("Из сервисного разъёма торчит чужой провод.")
 
-/obj/machinery/newscaster/AltClick(mob/user)
-	. = ..()
+/obj/machinery/newscaster/right_click_action(mob/user)
 	if(!econ_hacked || !econ_knows_crime_tools(user) || !user.canUseTopic(src, BE_CLOSE, no_tk = TRUE, silent = TRUE))
 		return
 	var/list/choice = econ_press_release_choice(user)

@@ -1,6 +1,6 @@
 /obj/item/living_heart
 	name = "living heart"
-	desc = "Сердце, которое бьётся в такт чужой душе. Еретик сжимает его, чтобы найти цель, а Alt-ЛКМ выбирает другую. Касанием поверженного члена экипажа, согласного на охоту, еретик делает целью его, а касанием обезвреженной цели начинает обряд прямо на месте или, если у пути есть дверь, уводит её в изнанку. Если дверь работает издалека, сжатое сердце спросит: найти цель или увести её."
+	desc = "Сердце, которое бьётся в такт чужой душе. Еретик сжимает его, чтобы найти цель, а ПКМ выбирает другую. Касанием поверженного члена экипажа, согласного на охоту, еретик делает целью его, а касанием обезвреженной цели начинает обряд прямо на месте или, если у пути есть дверь, уводит её в изнанку. Если дверь работает издалека, сжатое сердце спросит: найти цель или увести её."
 	icon = 'modular_bluemoon/icons/obj/heretic_living_heart.dmi'
 	icon_state = "living_heart"
 	lefthand_file = 'modular_bluemoon/icons/obj/heretic_living_heart_lefthand.dmi'
@@ -37,7 +37,7 @@
 /obj/item/living_heart/add_context(atom/source, list/context, obj/item/held_item, mob/living/user)
 	. = ..()
 	if(IS_HERETIC(user) && (!owner_mind || user.mind == owner_mind))
-		LAZYSET(context[SCREENTIP_CONTEXT_ALT_LMB], INTENT_ANY, "Сменить цель")
+		LAZYSET(context[SCREENTIP_CONTEXT_RMB], INTENT_ANY, "Сменить цель")
 	return CONTEXTUAL_SCREENTIP_SET
 
 /obj/item/living_heart/examine(mob/user)
@@ -54,12 +54,12 @@
 		. += span_notice("Сожмите сердце, чтобы выбрать цель.")
 	. += span_notice("Коснитесь сердцем обезвреженной цели охоты: круг проступит прямо под телом, и обряд займёт [DisplayTimeText(heretic.heart_rite_time(heretic.hunt_target?.current || user), 1)]. На руне трансмутации сердце кладут рядом с целью.")
 	. += span_notice("Если у пути есть дверь, сердце предложит увести цель в изнанку; если дверь работает издалека, сжатое сердце спросит, найти цель или увести её.")
-	. += span_notice("Сменить цель: Alt+ЛКМ по сердцу, кнопка в кодексе или касание сердцем поверженного члена экипажа. Не чаще раза в [DisplayTimeText(HERETIC_HUNT_REFRESH_COOLDOWN)].")
+	. += span_notice("Сменить цель: ПКМ по сердцу, кнопка в кодексе или касание сердцем поверженного члена экипажа. Не чаще раза в [DisplayTimeText(HERETIC_HUNT_REFRESH_COOLDOWN)].")
 	. += span_notice("Если цель не дальше [HERETIC_HUNT_HEARTBEAT_RANGE] клеток, сжатое сердце отзывается и в её груди, не чаще раза в [HERETIC_HUNT_HEARTBEAT_COOLDOWN / (1 SECONDS)] с: она поймёт, что её ищут, но не кто и откуда.")
 	. += span_notice("Значок слева у ног показывает согласие члена экипажа на охоту: серый перечёркнутый круг - нельзя, синее кольцо - только живым, оранжевый прицел и красный круг - примут и труп.")
 
-/obj/item/living_heart/AltClick(mob/user)
-	. = ..()
+/obj/item/living_heart/right_click_action(mob/user)
+	. = TRUE
 	if(!user.canUseTopic(src, BE_CLOSE, FALSE, NO_TK) || !bind(user.mind))
 		return
 	var/datum/antagonist/heretic/heretic = user.mind.has_antag_datum(/datum/antagonist/heretic)

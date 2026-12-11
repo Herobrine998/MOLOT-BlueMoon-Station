@@ -136,8 +136,7 @@
 		else
 			. += "\n– В картридже с молотым кофе осталось порций: [cartridge.charges]."
 
-/obj/machinery/coffeemaker/AltClick(mob/user)
-	. = ..()
+/obj/machinery/coffeemaker/right_click_action(mob/user)
 	if(!can_interact(user) || !user.canUseTopic(src, BE_CLOSE, FALSE, NO_TK))
 		return FALSE
 	if(brewing)

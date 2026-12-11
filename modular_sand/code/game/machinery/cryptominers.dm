@@ -150,7 +150,8 @@
 			// Send radio notice
 			cargo_radio.talk_into(src, "CRYPTO ALERT: Crew member [user] has set \the [src] in [get_area(src)] to use [pay_me.account_holder]\'s account, instead of Cargo!", FREQ_SUPPLY)
 
-/obj/machinery/cryptominer/AltClick(mob/user)
+/obj/machinery/cryptominer/right_click_action(mob/user)
+	. = TRUE
 	// Alert user in chat
 	user.visible_message(span_warning("[user] begins resetting \the [src]."), span_warning("You begin resetting \the [src]."))
 
@@ -186,7 +187,7 @@
 	if(in_range(user, src) || isobserver(user))
 		. += span_notice("A little screen on the machine reads: Currently the linked bank account is [pay_me.account_holder ? "[pay_me.account_holder]s" : span_boldwarning("ERROR")].")
 		. += "Modify the destination of the credits using your id on it while it is inactive and has its panel open."
-		. += "Alt-Click to reset to the Cargo budget.</span>"
+		. += span_notice("ПКМ снова направляет выплаты в бюджет отдела снабжения.")
 		. += span_notice(econ_crypto_cap_text())
 		if(econ_audited)
 			. += span_warning("Если майнер платит на личный счёт, а не в бюджет снабжения, финансовый аудит открывает дело, и деньги можно вернуть снабжению.")

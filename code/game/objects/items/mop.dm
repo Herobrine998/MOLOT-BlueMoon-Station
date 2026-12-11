@@ -200,7 +200,8 @@
 	if(refill_enabled)
 		START_PROCESSING(SSobj, src)
 
-/obj/item/mop/advanced/AltClick(mob/user)
+/obj/item/mop/advanced/right_click_action(mob/user)
+	. = TRUE
 	refill_enabled = !refill_enabled
 	if(refill_enabled)
 		START_PROCESSING(SSobj, src)
@@ -215,11 +216,10 @@
 
 /obj/item/mop/advanced/examine(mob/user)
 	. = ..()
-	. += span_notice("The condenser switch is set to <b>[refill_enabled ? "ON" : "OFF"]</b>. Alt-Click to toggle.")
+	. += span_notice("Конденсатор [refill_enabled ? "включён" : "выключен"]. ПКМ переключает его.")
 
 /obj/item/mop/advanced/Destroy()
-	// Unconditional: refill_enabled can change over the item's lifetime
-	// (AltClick, VV), and STOP_PROCESSING on a non-processing item is a no-op.
+	// ПКМ и VV могут изменить режим дозаправки. При удалении всегда снимаем обработку.
 	STOP_PROCESSING(SSobj, src)
 	return ..()
 

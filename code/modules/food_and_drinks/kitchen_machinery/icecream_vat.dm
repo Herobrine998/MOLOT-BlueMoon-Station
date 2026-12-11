@@ -345,8 +345,7 @@
 		new /obj/item/stack/sheet/metal(loc, 4)
 	qdel(src)
 
-/obj/machinery/icecream_vat/AltClick(mob/living/user)
-	. = ..()
+/obj/machinery/icecream_vat/right_click_action(mob/living/user)
 	if(!istype(user) || !user.canUseTopic(src, BE_CLOSE, FALSE, NO_TK))
 		return
 	replace_beaker(user)

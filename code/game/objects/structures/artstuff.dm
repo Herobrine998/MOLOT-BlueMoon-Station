@@ -741,10 +741,10 @@
 
 /obj/structure/sign/painting/large/examine(mob/user)
 	. = ..()
-	. += span_notice("Alt-click to rotate painting.")
+	. += span_notice("ПКМ поворачивает картину.")
 
-/obj/structure/sign/painting/large/AltClick(mob/user)
-	. = ..()
+/obj/structure/sign/painting/large/right_click_action(mob/user)
+	. = TRUE
 	if(!Adjacent(user) || !do_after(user, 0.4 SECONDS, src))
 		return
 	invert_rotate = !invert_rotate

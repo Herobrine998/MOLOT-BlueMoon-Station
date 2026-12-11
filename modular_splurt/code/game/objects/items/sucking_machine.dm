@@ -58,7 +58,8 @@
 	icon_state = "[on ? "On" : "Off"][inserted_item ? "Beaker" : ""]" //hardcoding icon states isn't particularly good
 	item_state = icon_state //but i'll leave it since i don't want to fuck with icons
 
-/obj/item/sucking_machine/AltClick(mob/living/user)
+/obj/item/sucking_machine/right_click_action(mob/living/user)
+	. = TRUE
 	add_fingerprint(user)
 	user.put_in_hands(inserted_item)
 	inserted_item = null

@@ -22,7 +22,7 @@
 	var/obj/item/W = get_active_held_item()
 
 	if(W == A)
-		if(!W.rightclick_attack_self(src))
+		if(!W.rightclick_attack_self(src) && !W.right_click_action(src))
 			W.attack_self(src)
 		update_inv_hands()
 		return
@@ -33,7 +33,7 @@
 		if(W)
 			return W.rightclick_melee_attack_chain(src, A, params)
 		else
-			if(!AltUnarmedAttack(A, TRUE))
+			if(!A.right_click_action(src) && !AltUnarmedAttack(A, TRUE))
 				. = UnarmedAttack(A, TRUE, a_intent)
 				if(!(. & NO_AUTO_CLICKDELAY_HANDLING) && ismob(A))
 					DelayNextAction(CLICK_CD_MELEE)
@@ -49,7 +49,7 @@
 		if(W)
 			return W.rightclick_melee_attack_chain(src, A, params)
 		else
-			if(!AltUnarmedAttack(A, TRUE))
+			if(!A.right_click_action(src) && !AltUnarmedAttack(A, TRUE))
 				. = UnarmedAttack(A, TRUE, a_intent)
 				if(!(. & NO_AUTO_CLICKDELAY_HANDLING) && ismob(A))
 					DelayNextAction(CLICK_CD_MELEE)
@@ -62,6 +62,10 @@
 		else
 			if(!AltRangedAttack(A, params))
 				return RangedAttack(A, params)
+
+// Действие самого объекта при ПКМ. TRUE означает, что клик обработан.
+/atom/proc/right_click_action(mob/user)
+	return FALSE
 
 /mob/proc/AltUnarmedAttack(atom/A, proximity_flag)
 	if(ismob(A))

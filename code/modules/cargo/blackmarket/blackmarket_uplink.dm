@@ -39,7 +39,8 @@
 		return
 	. = ..()
 
-/obj/item/blackmarket_uplink/AltClick(mob/user)
+/obj/item/blackmarket_uplink/right_click_action(mob/user)
+	. = TRUE
 	if(!isliving(user) || !user.canUseTopic(src, BE_CLOSE, FALSE, NO_TK))
 		return
 	var/amount_to_remove =  FLOOR(input(user, "How much do you want to withdraw? Current Amount: [money]", "Withdraw Funds", 5) as num|null, 1)

@@ -178,8 +178,8 @@
 	else
 		to_chat(user, span_warning("Вы не можете положить это в [src.name]!"))
 
-/obj/machinery/biogenerator/AltClick(mob/living/user)
-	. = ..()
+/obj/machinery/biogenerator/right_click_action(mob/living/user)
+	. = TRUE
 	if(user.canUseTopic(src, BE_CLOSE, FALSE, NO_TK) && can_interact(user))
 		detach(user)
 

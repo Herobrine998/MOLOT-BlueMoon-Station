@@ -113,7 +113,7 @@
 /obj/machinery/transport/crossing_signal/add_context(atom/source, list/context, obj/item/held_item, mob/living/user)
 	. = ..()
 	if(panel_open && held_item?.tool_behaviour == TOOL_WRENCH)
-		context[SCREENTIP_CONTEXT_ALT_LMB] = "Повернуть сигнал"
+		context[SCREENTIP_CONTEXT_RMB] = "Повернуть сигнал"
 		context[SCREENTIP_CONTEXT_LMB] = "Сменить направление"
 
 	if(istype(held_item, /obj/item/card/emag) && !(obj_flags & EMAGGED))
@@ -125,7 +125,7 @@
 	. = ..()
 	. += span_notice("Сервисная панель [panel_open ? "открыта" : "закрыта"].")
 	if(panel_open)
-		. += span_notice("Направление меняется [EXAMINE_HINT("гаечным ключом")], поворот - [EXAMINE_HINT("Alt-кликом")] с ключом в руке.")
+		. += span_notice("Направление меняется [EXAMINE_HINT("гаечным ключом")], поворот - [EXAMINE_HINT("ПКМ")] с ключом в руке.")
 	switch(operating_status)
 		if(TRANSPORT_REMOTE_WARNING)
 			. += span_notice("Горит оранжевый индикатор [EXAMINE_HINT("удалённого предупреждения")].")
@@ -151,10 +151,10 @@
 	obj_flags |= EMAGGED
 	return TRUE
 
-/obj/machinery/transport/crossing_signal/AltClick(mob/user)
+/obj/machinery/transport/crossing_signal/right_click_action(mob/user)
 	var/obj/item/tool = user.get_active_held_item()
 	if(!panel_open || tool?.tool_behaviour != TOOL_WRENCH || !user.canUseTopic(src, be_close = TRUE))
-		return ..()
+		return FALSE
 
 	tool.play_tool_sound(src, 50)
 	setDir(turn(dir, -90))

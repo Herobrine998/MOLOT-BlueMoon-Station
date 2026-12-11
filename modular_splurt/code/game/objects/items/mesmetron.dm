@@ -87,7 +87,8 @@
 
 
 //Toggle open/close
-/obj/item/mesmetron/AltClick(mob/user)
+/obj/item/mesmetron/right_click_action(mob/user)
+	. = TRUE
 	//Close it
 	if(icon_state == "pocketwatch")
 		icon_state = "pocketwatch_closed"

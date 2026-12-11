@@ -143,8 +143,7 @@
 /obj/item/flamethrower/attack_self(mob/user)
 	toggle_igniter(user)
 
-/obj/item/flamethrower/AltClick(mob/user)
-	. = ..()
+/obj/item/flamethrower/right_click_action(mob/user)
 	if(ptank && isliving(user) && user.canUseTopic(src, BE_CLOSE, ismonkey(user)))
 		user.put_in_hands(ptank)
 		ptank = null
@@ -155,7 +154,7 @@
 /obj/item/flamethrower/examine(mob/user)
 	. = ..()
 	if(ptank)
-		. += "<span class='notice'>\The [src] has \a [ptank] attached. Alt-click to remove it.</span>"
+		. += span_notice("На [src] закреплён [ptank]. ПКМ снимает баллон.")
 		if(!has_fuel())
 			. += span_warning("В баллоне почти не осталось плазмы - стрелять нечем.")
 

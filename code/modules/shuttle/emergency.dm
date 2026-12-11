@@ -36,7 +36,7 @@
 	if(hijack_announce)
 		. += "<span class='danger'>Security systems present on console. Any unauthorized tampering will result in an emergency announcement.</span>"
 	if(user?.mind?.get_hijack_speed())
-		. += "<span class='danger'>ALT-ЛКМ по консоли - попытка взлома шаттла. Потребуется несколько попыток (стадия [SSshuttle.emergency.hijack_status]/[HIJACKED]).</span>"
+		. += span_danger("ПКМ по консоли запускает попытку взлома шаттла. Потребуется несколько попыток (стадия [SSshuttle.emergency.hijack_status]/[HIJACKED]).")
 		. += "<span class='notice'>Одна попытка перехватывает одну стадию навигационной прошивки за [CEILING(hijack_stage_time / user.mind.get_hijack_speed() / 10, 1)] с, после чего консоль уходит в автоматический таймаут на [hijack_stage_cooldown/10] с.</span>"
 		if(hijack_announce)
 			. += "<span class='warning'>Стоит заранее занять оборону: каждая попытка сопровождается объявлением на весь экипаж.</span>"
@@ -190,7 +190,8 @@
 			shuttle.setTimer(shuttle.timeLeft(1) + hijack_flight_time_increase)		//give the guy more time to hijack if it's already in flight.
 	return shuttle.hijack_status
 
-/obj/machinery/computer/emergency_shuttle/AltClick(user)
+/obj/machinery/computer/emergency_shuttle/right_click_action(mob/user)
+	. = TRUE
 	attempt_hijack_stage(user)
 
 /obj/machinery/computer/emergency_shuttle/proc/attempt_hijack_stage(mob/living/user)

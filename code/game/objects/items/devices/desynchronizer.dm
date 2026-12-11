@@ -29,10 +29,11 @@
 	. = ..()
 	if(world.time < next_use)
 		. += "<hr><span class='warning'>До перезарядки осталось: [DisplayTimeText(next_use - world.time)]</span>"
-	. += "<hr><span class='notice'>Альт-клик для изменения длительности, текущая длительность: [DisplayTimeText(duration)].</span>"
+	. += "<hr>[span_notice("ПКМ меняет длительность. Текущая длительность — [DisplayTimeText(duration)].")]"
 	. += span_notice("\nЭффект десинхронизации можно прервать досрочно, при этом перезарядка будет равняться продолжительности воздействия.")
 
-/obj/item/desynchronizer/AltClick(mob/living/user)
+/obj/item/desynchronizer/right_click_action(mob/living/user)
+	. = TRUE
 	if(!user.canUseTopic(src, BE_CLOSE, NO_DEXTERY, FALSE, !iscyborg(user)))
 		return
 	var/new_duration = input(user, "Установите время работы (5-60) секунд:", "Desynchronizer", duration / 10) as null|num

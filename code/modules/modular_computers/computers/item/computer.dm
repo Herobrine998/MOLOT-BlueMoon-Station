@@ -134,8 +134,10 @@
 /obj/item/modular_computer/proc/play_ping()
 	playsound(loc, 'sound/machines/ping.ogg', get_clamped_volume(), FALSE, -1)
 
-/obj/item/modular_computer/AltClick(mob/user)
-	..()
+/obj/item/modular_computer/right_click_action(mob/user)
+	return eject_id_by_click(user)
+
+/obj/item/modular_computer/proc/eject_id_by_click(mob/user)
 	if(issilicon(user))
 		return
 

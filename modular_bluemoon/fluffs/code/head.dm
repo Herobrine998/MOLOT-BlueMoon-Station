@@ -312,8 +312,8 @@
 	flags_inv = HIDEHAIR|HIDEEARS
 	var/adjusted = FALSE
 
-/obj/item/clothing/head/donator/bm/dm_pzgrnd_helmet/AltClick(mob/user)
-	. = ..()
+/obj/item/clothing/head/donator/bm/dm_pzgrnd_helmet/right_click_action(mob/user)
+	. = TRUE
 	adjusted = !adjusted
 	flags_inv = adjusted ? (HIDEHAIR) : (HIDEHAIR|HIDEEARS)
 	user.update_inv_head()
@@ -351,8 +351,8 @@
 	. = ..()
 	AddElement(/datum/element/polychromic, poly_colors, 2)
 
-/obj/item/clothing/head/bee_cap/AltClick(mob/user)
-	. = ..()
+/obj/item/clothing/head/bee_cap/right_click_action(mob/user)
+	. = TRUE
 	adjusted = !adjusted
 	flags_inv = adjusted ? (HIDEHAIR) : (HIDEHAIR|HIDEEARS)
 	user.update_inv_head()
@@ -378,8 +378,8 @@
 	. = ..()
 	AddElement(/datum/element/polychromic, poly_colors, 2)
 
-/obj/item/clothing/head/empire_head/AltClick(mob/user)
-	. = ..()
+/obj/item/clothing/head/empire_head/right_click_action(mob/user)
+	. = TRUE
 	adjusted = !adjusted
 	flags_inv = adjusted ? (HIDEHAIR) : (HIDEHAIR|HIDEEARS)
 	user.update_inv_head()
@@ -406,8 +406,8 @@
 	. = ..()
 	AddElement(/datum/element/polychromic, poly_colors, 2)
 
-/obj/item/clothing/head/helmet/sec/empire_head/AltClick(mob/user)
-	. = ..()
+/obj/item/clothing/head/helmet/sec/empire_head/right_click_action(mob/user)
+	. = TRUE
 	adjusted = !adjusted
 	flags_inv = adjusted ? (HIDEHAIR) : (HIDEHAIR|HIDEEARS)
 	user.update_inv_head()
@@ -483,8 +483,7 @@
 	mutantrace_variation = STYLE_DIGITIGRADE | STYLE_NO_ANTHRO_ICON
 	var/flipped = FALSE
 
-/obj/item/clothing/head/donator/bm/chetky_cap/AltClick(mob/user)
-	. = ..()
+/obj/item/clothing/head/donator/bm/chetky_cap/right_click_action(mob/user)
 	if(!user.canUseTopic(src, BE_CLOSE, ismonkey(user)))
 		return
 	flip(user)
@@ -511,7 +510,7 @@
 
 /obj/item/clothing/head/donator/bm/chetky_cap/examine(mob/user)
 	. = ..()
-	. += span_notice("Alt-click, чтобы развернуть кепку [flipped ? "вперёд" : "назад"].")
+	. += span_notice("ПКМ, чтобы развернуть кепку [flipped ? "вперёд" : "назад"].")
 
 ///////////////////////////////////////////////
 

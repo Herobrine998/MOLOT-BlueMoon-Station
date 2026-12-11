@@ -25,7 +25,7 @@
 /obj/machinery/cell_charger_multi/add_context(atom/source, list/context, obj/item/held_item, mob/living/user)
 	. = ..()
 	. = CONTEXTUAL_SCREENTIP_SET
-	LAZYSET(context[SCREENTIP_CONTEXT_ALT_LMB], INTENT_ANY, "Извлечь все батареи")
+	LAZYSET(context[SCREENTIP_CONTEXT_RMB], INTENT_ANY, "Извлечь все батареи")
 
 	if(held_item?.tool_behaviour == TOOL_SCREWDRIVER)
 		LAZYSET(context[SCREENTIP_CONTEXT_LMB], INTENT_ANY, panel_open ? "Закрутить панель" : "Открутить панель")
@@ -52,8 +52,7 @@
 		. += new /mutable_appearance(charge_overlay)
 		. += new /mutable_appearance(cell_overlay)
 
-/obj/machinery/cell_charger_multi/AltClick(mob/user)
-	. = ..()
+/obj/machinery/cell_charger_multi/right_click_action(mob/user)
 	if(!user.canUseTopic(src, BE_CLOSE) || !charging_batteries.len)
 		return
 	to_chat(user, span_notice("Вы нажали на \"тостерную\" кнопку и все батареи выстрелило наружу!"))
@@ -69,7 +68,7 @@
 		. += "There are [charging_batteries.len] cells in [src]."
 		for(var/obj/item/stock_parts/cell/charging in charging_batteries)
 			. += "[charging] сейчас заряжается, текущий заряд: [round(charging.percent(), 1)]%."
-	. += span_notice("Alt-клик, чтобы извлечь все батареи разом!")
+	. += span_notice("ПКМ, чтобы извлечь все батареи разом!")
 
 /obj/machinery/cell_charger_multi/examine_display_content()
 	. += "– Скорость заряда: <b>[recharge_coeff*100]%</b>."

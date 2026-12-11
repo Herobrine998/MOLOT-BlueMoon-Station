@@ -705,10 +705,10 @@
 /obj/item/clothing/gloves/fingerless/pugilist/cling/examine(mob/user)
 	. = ..()
 	. += "[src] are shaped for [fasthands ? "fast, precise strikes" : "crippling, damaging blows"]."
-	. += "Alt-click them to change between rapid strikes and strong blows."
+	. += "ПКМ переключает быстрые и сильные удары."
 
-/obj/item/clothing/gloves/fingerless/pugilist/cling/AltClick(mob/user)
-	. = ..()
+/obj/item/clothing/gloves/fingerless/pugilist/cling/right_click_action(mob/user)
+	. = TRUE
 	use_buffs(user, FALSE) // reset
 	fasthands = !fasthands
 	if(fasthands)

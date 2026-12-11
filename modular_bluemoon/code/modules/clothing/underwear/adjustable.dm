@@ -69,10 +69,9 @@
 	/// Существительное части одежды, которую мы toggle'им, например: "Кнопки", "Рукава"
 	var/togglename = null
 
-/obj/item/clothing/underwear/shirt/adjustable/toggle/AltClick(mob/user)
+/obj/item/clothing/underwear/shirt/adjustable/toggle/right_click_action(mob/user)
 	if(!user || !user.canUseTopic(src, BE_CLOSE, ismonkey(user)))
 		return FALSE
-	. = ..()
 	suit_toggle(user)
 	return TRUE
 
@@ -99,7 +98,7 @@
 /obj/item/clothing/underwear/shirt/adjustable/toggle/examine(mob/user)
 	. = ..()
 	if(togglename)
-		. += "Alt-клик, чтобы изменить [togglename] на [src]."
+		. += "ПКМ, чтобы изменить [togglename] на [src]."
 
 //-----------------------------------------------------------//
 

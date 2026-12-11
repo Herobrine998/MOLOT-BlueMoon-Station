@@ -56,8 +56,7 @@
 	else if(!harvesting)
 		open_machine()
 
-/obj/machinery/harvester/AltClick(mob/user)
-	. = ..()
+/obj/machinery/harvester/right_click_action(mob/user)
 	if(harvesting || !user || !isliving(user) || state_open)
 		return
 	if(can_harvest())
@@ -205,7 +204,7 @@
 	if(state_open)
 		. += "<span class='notice'>[src] must be closed before harvesting.</span>"
 	else if(!harvesting)
-		. += "<span class='notice'>Alt-click [src] to start harvesting.</span>"
+		. += span_notice("ПКМ запускает сбор.")
 
 /obj/machinery/harvester/examine_display_content()
 	. += "– Скорость сбора: <b>[interval*0.1]</b> сек. на орган.<span>"

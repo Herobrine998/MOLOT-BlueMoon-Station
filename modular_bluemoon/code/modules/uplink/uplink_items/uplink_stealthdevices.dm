@@ -30,7 +30,7 @@
 
 /obj/item/device/fingerprinter/examine_more()
 	. = ..()
-	. += span_boldnotice("Use alt-click to switch between prints.")
+	. += span_boldnotice("ПКМ переключает отпечатки.")
 	. += span_info("Toggle modes by using the fingerprinter in hand.<br>\
 		While on <b>\"Read\"</b> mode, use the tool on someone or something that has prints on it to add all the prints to the tool's print database.<br>\
 		While on <b>\"Plant\"</b> mode, use the tool on anything to add any prints from the database on it.")
@@ -55,7 +55,8 @@
 		plant_print(user, target)
 	return
 
-/obj/item/device/fingerprinter/AltClick(mob/user)
+/obj/item/device/fingerprinter/right_click_action(mob/user)
+	. = TRUE
 	// List mapping readable options to literal prints
 	var/optionslist = list()
 	for(var/print in current_prints)
@@ -78,7 +79,7 @@
 
 /obj/item/device/fingerprinter/proc/plant_print(mob/user, atom/target)
 	if(!chosen_prints)
-		to_chat(user, span_warning("You have to set the chosen prints firstly. Use alt-click."))
+		to_chat(user, span_warning("Сначала выберите отпечатки по ПКМ."))
 		return
 
 	to_chat(user, span_notice("You plant fingerprints onto [target]. Let's blackmail or frame someone."))

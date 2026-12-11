@@ -95,7 +95,7 @@ GLOBAL_LIST_INIT(netpod_outfit_sets, list(
 			else
 				context[SCREENTIP_CONTEXT_LMB] = "Выбраться"
 
-	context[SCREENTIP_CONTEXT_ALT_LMB] = "[copy_body ? "Отключить" : "Включить"] сканирование"
+	context[SCREENTIP_CONTEXT_RMB] = "[copy_body ? "Отключить" : "Включить"] сканирование"
 	return CONTEXTUAL_SCREENTIP_SET
 
 /obj/machinery/netpod/examine(mob/user)
@@ -119,7 +119,7 @@ GLOBAL_LIST_INIT(netpod_outfit_sets, list(
 		. += span_infoplain("Система безопасности предупредит находящегося внутри о вмешательстве.")
 		if(copy_body)
 			. += span_infoplain("Сканирование пользователя включено: при создании аватары будут выглядеть как пользователь.")
-		. += span_infoplain("Alt-клик, чтобы [copy_body ? "отключить" : "включить"] сканирование пользователя.")
+		. += span_infoplain("ПКМ, чтобы [copy_body ? "отключить" : "включить"] сканирование пользователя.")
 
 	if(isnull(occupant))
 		. += span_infoplain("Сейчас он пуст.")
@@ -175,13 +175,14 @@ GLOBAL_LIST_INIT(netpod_outfit_sets, list(
 
 	disconnect_damage = BASE_DISCONNECT_DAMAGE * (1 - source.servo_bonus)
 
-/obj/machinery/netpod/AltClick(mob/user)
+/obj/machinery/netpod/right_click_action(mob/user)
 	if(world.time < scanning_can_toggle)
 		return
 	copy_body = !copy_body
 	scanning_can_toggle = world.time + SCANNING_TOGGLE_COOLDOWN
 	playsound(src, 'sound/machines/click.ogg', 50, TRUE)
 	user.balloon_alert_to_viewers("сканирование [copy_body ? "включено" : "отключено"]")
+	return TRUE
 
 #undef BASE_DISCONNECT_DAMAGE
 #undef SCANNING_TOGGLE_COOLDOWN

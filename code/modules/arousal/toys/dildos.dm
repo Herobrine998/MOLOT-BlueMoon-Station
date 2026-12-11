@@ -24,8 +24,7 @@
 	icon_state = "[dildo_type]_[dildo_shape]_[dildo_size]"
 	name = "[GLOB.dildo_size_names[dildo_size]] [dildo_shape][can_customize ? " custom" : ""] [dildo_type]"
 
-/obj/item/dildo/AltClick(mob/living/user)
-	. = ..()
+/obj/item/dildo/right_click_action(mob/living/user)
 	if(!istype(user) || !user.canUseTopic(src, BE_CLOSE, FALSE, NO_TK, FALSE)) //BLUEMOON EDIT
 		return
 	customize(user)
@@ -79,7 +78,7 @@
 /obj/item/dildo/examine(mob/user)
 	. = ..()
 	if(can_customize)
-		. += "<span class='notice'>Alt-Click \the [src.name] to customize it.</span>"
+		. += span_notice("ПКМ открывает настройки.")
 
 /obj/item/dildo/random//totally random
 	name 				= "random dildo"//this name will show up in vendors and shit so you know what you're vending(or don't, i guess :^))

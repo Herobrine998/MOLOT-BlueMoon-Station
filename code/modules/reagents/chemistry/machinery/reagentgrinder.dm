@@ -225,8 +225,8 @@
 	. += "\
 	– Содержимое перемалывается на скорости <b>[speed*100]%.</b>"
 
-/obj/machinery/reagentgrinder/AltClick(mob/user)
-	. = ..()
+/obj/machinery/reagentgrinder/right_click_action(mob/user)
+	. = TRUE
 	if(istype(user) && user.canUseTopic(src, BE_CLOSE, FALSE, NO_TK))
 	//BLUEMOON CHANGE нельзя вытащить из блендера банку когда он работает
 		if(operating)

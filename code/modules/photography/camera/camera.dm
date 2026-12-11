@@ -49,11 +49,10 @@
 /obj/item/camera/examine(mob/user)
 	. = ..()
 	if(initial(flash_enabled))
-		. += span_notice("Вспышка [flash_enabled ? "включена" : "выключена"]. Alt+ЛКМ переключает вспышку. При выключенной вспышке на снимке сохраняется освещение сцены.")
+		. += span_notice("Вспышка [flash_enabled ? "включена" : "выключена"]. ПКМ переключает вспышку. При выключенной вспышке на снимке сохраняется освещение сцены.")
 	. += "Осталось кадров: [pictures_left]."
 
-/obj/item/camera/AltClick(mob/user)
-	. = ..()
+/obj/item/camera/right_click_action(mob/user)
 	if(!initial(flash_enabled) || !user.canUseTopic(src, BE_CLOSE, check_resting = FALSE))
 		return
 	flash_enabled = !flash_enabled

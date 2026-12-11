@@ -155,9 +155,10 @@
 
 /obj/item/paper/examine(mob/user)
 	. = ..()
-	. += span_notice("Alt-click [src] to fold it into a paper plane.")
+	. += span_notice("ПКМ складывает бумажный самолётик.")
 
-/obj/item/paper/AltClick(mob/living/user, obj/item/I)
+/obj/item/paper/right_click_action(mob/living/user)
+	. = TRUE
 	if(!user.canUseTopic(src, BE_CLOSE))
 		return
 	if(istype(src, /obj/item/paper/carbon))
@@ -168,9 +169,9 @@
 	//Origami Master
 	var/datum/action/innate/origami/origami_action = locate() in user.actions
 	if(origami_action?.active)
-		make_plane(user, I, /obj/item/paperplane/syndicate)
+		make_plane(user, null, /obj/item/paperplane/syndicate)
 	else
-		make_plane(user, I, /obj/item/paperplane)
+		make_plane(user, null, /obj/item/paperplane)
 
 /**
  * Paper plane folding

@@ -119,8 +119,7 @@
 	else
 		return ..()
 
-/obj/machinery/robo_liquid_generator/AltClick(mob/living/user)
-	. = ..()
+/obj/machinery/robo_liquid_generator/right_click_action(mob/living/user)
 	if(beaker)
 		replace_beaker(user)
 	return TRUE

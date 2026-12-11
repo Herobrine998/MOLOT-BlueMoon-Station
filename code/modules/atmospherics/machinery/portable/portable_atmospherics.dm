@@ -160,8 +160,8 @@
 /obj/machinery/portable_atmospherics/portableConnectorReturnAir()
 	return air_contents
 
-/obj/machinery/portable_atmospherics/AltClick(mob/living/user)
-	. = ..()
+/obj/machinery/portable_atmospherics/right_click_action(mob/living/user)
+	. = TRUE
 	if(!istype(user) || !user.canUseTopic(src, BE_CLOSE, !ismonkey(user)))
 		return
 	if(holding)
@@ -172,7 +172,7 @@
 /obj/machinery/portable_atmospherics/examine(mob/user)
 	. = ..()
 	if(holding)
-		. += "<span class='notice'>\The [src] contains [holding]. Alt-click [src] to remove it.</span>"
+		. += span_notice("В [src] находится [holding]. ПКМ извлекает его.")
 		. += "<span class='notice'>Click [src] with another gas tank to hot swap [holding].</span>"
 	if(connected_port)
 		// Пристыкованное устройство обменивается газом с трубопроводом мимо

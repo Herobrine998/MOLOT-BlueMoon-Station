@@ -19,7 +19,7 @@
 /obj/item/conveyor_sorter/examine(mob/user)
 	. = ..()
 	. += span_notice("Use it to place down a conveyor sorter, up to three.")
-	. += span_notice("Use Alt-Click to reset the sorting list.")
+	. += span_notice("ПКМ сбрасывает список сортировки.")
 	. += span_notice("Attack things to attempt to add to the sorting list.")
 
 /obj/item/conveyor_sorter/attack_self(mob/user, modifiers)
@@ -48,7 +48,8 @@
 	current_sort += target.type
 	to_chat(user, span_notice("[target] has been added to [src]'s sorting list."))
 
-/obj/item/conveyor_sorter/AltClick(mob/user)
+/obj/item/conveyor_sorter/right_click_action(mob/user)
+	. = TRUE
 	visible_message("[src] pings, resetting its sorting list!")
 	playsound(src, 'sound/machines/ping.ogg', 30, TRUE)
 	current_sort = list()

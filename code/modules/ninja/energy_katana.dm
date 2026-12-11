@@ -195,8 +195,8 @@
 	. = ..()
 	AddComponent(/datum/component/two_handed, force_unwielded = 25, force_wielded = 40, icon_wielded = "energy_naginata1")
 
-/obj/item/energy_naginata/AltClick(mob/user)
-	. = ..()
+/obj/item/energy_naginata/right_click_action(mob/user)
+	. = TRUE
 	dash_toggled = !dash_toggled
 	to_chat(user, "<span class='notice'>You [dash_toggled ? "enable" : "disable"] the dash function on [src].</span>")
 
@@ -319,4 +319,4 @@
 	phaseout = /obj/effect/temp_visual/dir_setting/cult/phase/out
 
 /datum/action/innate/dash/ninja/ronin/Activate()
-	dashing_item.AltClick(owner) // Ронин переключает дэши на альтклик, т.к. нагината - двуручная
+	dashing_item.right_click_action(owner) // Нагината двуручная, поэтому эта кнопка только переключает рывок.

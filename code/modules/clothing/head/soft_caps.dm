@@ -21,8 +21,7 @@
 	flip(usr)
 
 
-/obj/item/clothing/head/soft/AltClick(mob/user)
-	. = ..()
+/obj/item/clothing/head/soft/right_click_action(mob/user)
 	if(!user.canUseTopic(src, BE_CLOSE, ismonkey(user)))
 		return
 	flip(user)
@@ -42,7 +41,7 @@
 
 /obj/item/clothing/head/soft/examine(mob/user)
 	. = ..()
-	. += "<span class='notice'>Alt-click the cap to flip it [flipped ? "forwards" : "backwards"].</span>"
+	. += span_notice("ПКМ разворачивает кепку козырьком [flipped ? "вперёд" : "назад"].")
 
 /obj/item/clothing/head/soft/red
 	name = "red cap"

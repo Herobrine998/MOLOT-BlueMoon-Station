@@ -24,7 +24,7 @@
 
 /obj/machinery/power/floodlight/lamppost/examine(mob/user)
 	. = ..()
-	. += "<span class='notice'>Альт-клик выключает все активные лампы.</span>"
+	. += span_notice("ПКМ выключает все активные лампы.")
 
 /obj/machinery/power/floodlight/lamppost/wrench_act(mob/living/user, obj/item/I)
 	return FALSE
@@ -176,8 +176,8 @@
 
 	add_load(active_power_usage)
 
-/obj/machinery/power/floodlight/lamppost/AltClick(mob/user)
-	. = ..()
+/obj/machinery/power/floodlight/lamppost/right_click_action(mob/user)
+	. = TRUE
 	if(!user.canUseTopic(src, BE_CLOSE))
 		return
 	if(!lamps_active)

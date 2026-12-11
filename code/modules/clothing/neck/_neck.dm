@@ -335,13 +335,12 @@
 		realOverlay.pixel_y = -3
 		. += realOverlay
 
-/obj/item/clothing/neck/neckerchief/AltClick(mob/user)
-	. = ..()
+/obj/item/clothing/neck/neckerchief/right_click_action(mob/user)
 	if(iscarbon(user))
 		var/mob/living/carbon/C = user
 		if(C.get_item_by_slot(ITEM_SLOT_NECK) == src)
-			to_chat(user, "<span class='warning'>You can't untie [src] while wearing it!</span>")
-			return
+			to_chat(user, span_warning("Сначала снимите [src], чтобы развязать платок."))
+			return TRUE
 		if(user.is_holding(src))
 			var/obj/item/clothing/mask/bandana/newBand = new sourceBandanaType(user)
 			var/currentHandIndex = user.get_held_index_of_item(src)
@@ -350,4 +349,5 @@
 			user.put_in_hand(newBand, currentHandIndex)
 			user.visible_message("You untie [oldName] back into a [newBand.name]", "[user] unties [oldName] back into a [newBand.name]")
 		else
-			to_chat(user, "<span class='warning'>You must be holding [src] in order to untie it!")
+			to_chat(user, span_warning("Возьмите [src] в руку, чтобы развязать платок."))
+		return TRUE

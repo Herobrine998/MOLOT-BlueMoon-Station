@@ -2,14 +2,12 @@
 	icon = 'modular_bluemoon/icons/obj/clothing/neck.dmi'
 	mob_overlay_icon =  'modular_bluemoon/icons/mob/clothing/neck.dmi'
 
-/obj/item/clothing/neck/stole/AltClick()
-	. = ..()
+/obj/item/clothing/neck/stole/right_click_action(mob/user)
 	body_parts_covered = body_parts_covered ? NONE : CHEST|GROIN
 	to_chat(usr, "<span class='notice'>Your [src] is [body_parts_covered ? "now covering your chest and groin" : "no longer covering anything"].</span>")
 	return TRUE
 
-/obj/item/clothing/neck/mantle/AltClick()
-	. = ..()
+/obj/item/clothing/neck/mantle/right_click_action(mob/user)
 	body_parts_covered = body_parts_covered ? NONE : CHEST|GROIN
 	to_chat(usr, "<span class='notice'>Your [src] is [body_parts_covered ? "now covering your chest and groin" : "no longer covering anything"].</span>")
 	return TRUE

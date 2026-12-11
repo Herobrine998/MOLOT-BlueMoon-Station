@@ -131,8 +131,8 @@
 		inserted = null
 	return ..()
 
-/obj/machinery/gear_painter/AltClick(mob/user)
-	. = ..()
+/obj/machinery/gear_painter/right_click_action(mob/user)
+	. = TRUE
 	drop_item()
 
 /obj/machinery/gear_painter/proc/drop_item()

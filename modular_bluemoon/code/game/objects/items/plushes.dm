@@ -336,8 +336,8 @@
 	squeak_override = list('modular_bluemoon/sound/plush/bel1.ogg' = 1, 'modular_bluemoon/sound/plush/bel2.ogg' = 9,)
 	can_you_fuck_plush = FALSE
 
-/obj/item/toy/plush/bm/belinsky/AltClick(mob/user)
-	. = ..()
+/obj/item/toy/plush/bm/belinsky/right_click_action(mob/user)
+	. = TRUE
 	if(iscarbon(user))
 		var/mob/living/carbon/M = user
 		if(M.client && M.client.ckey == "krashly")

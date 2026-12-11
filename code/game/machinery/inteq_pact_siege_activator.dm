@@ -16,10 +16,9 @@
 /obj/machinery/computer/inteq_pact_siege/ui_interact(mob/user, datum/tgui/ui)
 	return
 
-/obj/machinery/computer/inteq_pact_siege/AltClick(mob/user)
-	. = ..()
-	if(.)
-		return
+/obj/machinery/computer/inteq_pact_siege/right_click_action(mob/user)
+	if(machine_stat & (NOPOWER | BROKEN))
+		return FALSE
 	if(!isliving(user))
 		return TRUE
 	var/mob/living/L = user

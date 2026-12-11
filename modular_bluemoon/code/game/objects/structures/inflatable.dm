@@ -42,7 +42,7 @@
 	CanAtmosPass = ATMOS_PASS_DENSITY
 	var/torn = /obj/item/inflatable/torn
 	var/intact = /obj/item/inflatable
-	/// Only one folding callback may be pending, even if several people Alt-click.
+	// Даже при нескольких нажатиях ПКМ может ожидать только один вызов складывания.
 	var/deflate_timer
 	var/deflating = FALSE
 
@@ -61,11 +61,11 @@
 
 /obj/structure/inflatable/examine(mob/user)
 	. = ..()
-	. += span_notice("Alt-клик позволяет медленно сдуть и сложить конструкцию.")
+	. += span_notice("ПКМ позволяет медленно сдуть и сложить конструкцию.")
 
 /obj/structure/inflatable/add_context(atom/source, list/context, obj/item/held_item, mob/living/user)
 	. = ..()
-	LAZYSET(context[SCREENTIP_CONTEXT_ALT_LMB], INTENT_ANY, "Сдуть")
+	LAZYSET(context[SCREENTIP_CONTEXT_RMB], INTENT_ANY, "Сдуть")
 	return CONTEXTUAL_SCREENTIP_SET
 
 /obj/structure/inflatable/attackby(obj/item/used_item, mob/living/user, params)
@@ -77,7 +77,7 @@
 /obj/structure/inflatable/on_attack_hand(mob/user, act_intent = user.a_intent, unarmed_attack_flags)
 	add_fingerprint(user)
 
-/obj/structure/inflatable/AltClick(mob/user)
+/obj/structure/inflatable/right_click_action(mob/user)
 	if(!isliving(user) || !user.canUseTopic(src, BE_CLOSE, FALSE, TRUE, FALSE))
 		return
 	add_fingerprint(user)

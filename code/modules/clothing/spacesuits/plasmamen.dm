@@ -78,8 +78,8 @@
 	RegisterSignal(src, COMSIG_COMPONENT_CLEAN_ACT, PROC_REF(wipe_that_smile_off_your_face))
 	AddElement(/datum/element/update_icon_updates_onmob)
 
-/obj/item/clothing/head/helmet/space/plasmaman/AltClick(mob/user)
-	. = ..()
+/obj/item/clothing/head/helmet/space/plasmaman/right_click_action(mob/user)
+	. = TRUE
 	if(user.canUseTopic(src, BE_CLOSE))
 		toggle_welding_screen(user)
 		return TRUE

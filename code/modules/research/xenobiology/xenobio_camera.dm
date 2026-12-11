@@ -83,7 +83,7 @@
 	if(slime_amount)
 		. += span_notice("There [slime_amount == 1 ? "is" : "are"] [slime_amount] slime\s stored.")
 	if(current_potion)
-		. += span_notice("[current_potion] is currently loaded, press <b>Alt-click</b> to eject.")
+		. += span_notice("Загружено [current_potion]. ПКМ извлекает зелье.")
 
 /obj/machinery/computer/camera_advanced/xenobio/CreateEye()
 	eyeobj = new /mob/camera/aiEye/remote/xenobio(get_turf(src))
@@ -457,10 +457,10 @@
 		to_chat(user, span_notice("[X] now has [X.monkeys] monkey(s) available."))
 		monkey_location.balloon_alert(user, "[X.monkeys] available")
 
-/obj/machinery/computer/camera_advanced/xenobio/AltClick(mob/user)
-	. = ..()
+/obj/machinery/computer/camera_advanced/xenobio/right_click_action(mob/user)
 	if(!QDELETED(current_potion) && user.canUseTopic(src, BE_CLOSE, no_tk = NO_TK))
 		to_chat(user, span_notice("You eject [current_potion] from [src]."))
 		if(!user.put_in_hands(current_potion))
 			current_potion.forceMove(drop_location())
 		current_potion = null
+		return TRUE

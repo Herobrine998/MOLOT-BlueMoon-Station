@@ -153,8 +153,7 @@
 		to_chat(user, "<span class='warning'>Вы не можете вставить [I] в [src]!</span>")
 		return ..()
 
-/obj/machinery/chem_master/AltClick(mob/living/user)
-	. = ..()
+/obj/machinery/chem_master/right_click_action(mob/living/user)
 	if(!istype(user) || !user.canUseTopic(src, BE_CLOSE, FALSE, NO_TK))
 		return
 	if(beaker)

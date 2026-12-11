@@ -182,7 +182,7 @@
 		. += span_warning("Индикатор охлаждения погас: заказ отменён.")
 		return
 	. += span_notice("Индикатор охлаждения горит, до отмены заказа: [DisplayTimeText(max(deadline_at - world.time, 0), 60)].")
-	. += span_notice("Положите заказ внутрь и нажмите на кейс в руке, чтобы запечатать. Alt+клик достаёт содержимое.")
+	. += span_notice("Положите заказ внутрь и нажмите на кейс в руке, чтобы запечатать. ПКМ достаёт содержимое.")
 
 /obj/item/minor_tasting_case/update_icon_state()
 	icon_state = sealed ? "case_closed" : "case_open"
@@ -213,8 +213,7 @@
 	insert_item(item, user)
 	return TRUE
 
-/obj/item/minor_tasting_case/AltClick(mob/user)
-	. = ..()
+/obj/item/minor_tasting_case/right_click_action(mob/user)
 	if(!isliving(user) || !user.canUseTopic(src, BE_CLOSE, ismonkey(user)))
 		return
 	eject_item(user)
@@ -234,7 +233,7 @@
 		to_chat(user, span_warning("Индикатор охлаждения погас: заказ отменён, кейс больше ничего не принимает."))
 		return FALSE
 	if(get_stored())
-		to_chat(user, span_warning("В кейсе уже что-то лежит. Alt+клик достаёт содержимое."))
+		to_chat(user, span_warning("В кейсе уже что-то лежит. ПКМ достаёт содержимое."))
 		return FALSE
 	if(user && !user.transferItemToLoc(item, src))
 		return FALSE

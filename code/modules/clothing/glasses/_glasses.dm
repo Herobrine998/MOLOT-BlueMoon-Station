@@ -606,7 +606,7 @@
 
 /obj/item/clothing/glasses/debug
 	name = "debug glasses"
-	desc = "Medical, security and diagnostic hud. Alt click to toggle xray."
+	desc = "Медицинский, охранный и диагностический интерфейс. ПКМ переключает рентгеновское зрение."
 	icon_state = "nvgmeson"
 	item_state = "nvgmeson"
 	flags_cover = GLASSESCOVERSEYES
@@ -637,8 +637,7 @@
 			var/datum/atom_hud/H = GLOB.huds[hud]
 			H.remove_hud_from(user)
 
-/obj/item/clothing/glasses/debug/AltClick(mob/user)
-	. = ..()
+/obj/item/clothing/glasses/debug/right_click_action(mob/user)
 	if(ishuman(user))
 		if(xray)
 			vision_flags -= SEE_MOBS|SEE_OBJS
@@ -647,6 +646,7 @@
 		xray = !xray
 		var/mob/living/carbon/human/H = user
 		H.update_sight()
+		return TRUE
 
 /obj/item/clothing/glasses/osi
 	name = "O.S.I. Sunglasses"

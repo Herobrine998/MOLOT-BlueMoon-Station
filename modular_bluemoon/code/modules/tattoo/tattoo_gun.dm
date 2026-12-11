@@ -31,11 +31,11 @@
 /obj/item/tattoo_gun/examine(mob/user)
 	. = ..()
 	. += span_notice("Текущий цвет чернил: <span style='color:[ink_color]'>[ink_style]</span>.")
-	. += span_notice("Используйте Alt+ЛКМ чтобы сменить цвет чернил.")
+	. += span_notice("Используйте ПКМ чтобы сменить цвет чернил.")
 	. += span_warning("Татуировки можно удалить только хирургическим путём!")
 
-/obj/item/tattoo_gun/AltClick(mob/user)
-	. = ..()
+/obj/item/tattoo_gun/right_click_action(mob/user)
+	. = TRUE
 	if(!user.canUseTopic(src, BE_CLOSE))
 		return
 

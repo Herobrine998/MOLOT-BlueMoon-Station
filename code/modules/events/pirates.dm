@@ -512,8 +512,8 @@
 			stop_sending()
 			. = TRUE
 
-/obj/machinery/computer/piratepad_control/AltClick(mob/user)
-	. = ..()
+/obj/machinery/computer/piratepad_control/right_click_action(mob/user)
+	. = TRUE
 	withdraw_points(user)
 
 /obj/machinery/computer/piratepad_control/proc/withdraw_points(mob/living/user)

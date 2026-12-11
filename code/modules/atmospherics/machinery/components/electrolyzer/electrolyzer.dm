@@ -33,7 +33,7 @@
 
 /obj/machinery/electrolyzer/add_context(atom/source, list/context, obj/item/held_item, mob/user)
 	. = ..()
-	context[SCREENTIP_CONTEXT_ALT_LMB] = "[on ? "Выключить" : "Включить"]"
+	context[SCREENTIP_CONTEXT_RMB] = "[on ? "Выключить" : "Включить"]"
 	if(!held_item)
 		return CONTEXTUAL_SCREENTIP_SET
 	switch(held_item.tool_behaviour)
@@ -62,7 +62,7 @@
 	else
 		. += "There is no power cell installed."
 	if(in_range(user, src) || isobserver(user))
-		. += span_notice("<b>Alt-click</b> to toggle [on ? "off" : "on"].")
+		. += span_notice("ПКМ [on ? "выключает" : "включает"] электролизёр.")
 		. += span_notice("It will drain power from the [anchored ? "area's APC" : "internal power cell"].")
 
 /obj/machinery/electrolyzer/update_icon_state()
@@ -163,7 +163,8 @@
 		return
 	return ..()
 
-/obj/machinery/electrolyzer/AltClick(mob/user)
+/obj/machinery/electrolyzer/right_click_action(mob/user)
+	. = TRUE
 	if(panel_open)
 		balloon_alert(user, "close panel!")
 		return

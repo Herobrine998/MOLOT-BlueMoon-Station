@@ -105,10 +105,10 @@
 
 /obj/item/clothing/head/fedora/det_hat/examine(mob/user)
 	. = ..()
-	. += "<span class='notice'>Alt-click to take a candy corn.</span>"
+	. += span_notice("ПКМ достаёт конфету.")
 
-/obj/item/clothing/head/fedora/det_hat/AltClick(mob/user)
-	. = ..()
+/obj/item/clothing/head/fedora/det_hat/right_click_action(mob/user)
+	. = TRUE
 	if(loc == user && user.canUseTopic(src, BE_CLOSE, ismonkey(user)))
 		if(candy_cooldown < world.time)
 			var/obj/item/reagent_containers/food/snacks/candy_corn/CC = new /obj/item/reagent_containers/food/snacks/candy_corn(src)

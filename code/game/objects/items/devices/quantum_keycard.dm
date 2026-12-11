@@ -30,12 +30,11 @@
 	. = ..()
 	if(qpad)
 		. += "It's currently linked to a quantum pad."
-		. += "<span class='notice'>Alt-click to unlink the keycard.</span>"
+		. += span_notice("ПКМ отвязывает ключ-карту.")
 	else
 		. += "<span class='notice'>Insert [src] into an active quantum pad to link it.</span>"
 
-/obj/item/quantum_keycard/AltClick(mob/living/user)
-	. = ..()
+/obj/item/quantum_keycard/right_click_action(mob/living/user)
 	if(!istype(user) || !user.canUseTopic(src, BE_CLOSE, ismonkey(user)))
 		return
 	to_chat(user, "<span class='notice'>You start pressing [src]'s unlink button...</span>")

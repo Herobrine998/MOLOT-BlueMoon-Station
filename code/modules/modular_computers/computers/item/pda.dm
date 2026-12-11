@@ -229,8 +229,12 @@
 		inserted_disk = null
 	return ..()
 
+/obj/item/modular_computer/pda/right_click_action(mob/user)
+	return FALSE
+
 /obj/item/modular_computer/pda/AltClick(mob/user)
 	. = ..()
+	eject_id_by_click(user)
 	if(stored_id)
 		var/obj/item/card/id/removed = RemoveID()
 		if(removed)

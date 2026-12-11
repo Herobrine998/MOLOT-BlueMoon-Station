@@ -147,15 +147,15 @@
 		deconstruct(FALSE)
 
 //Смыв воды для иммерсивности и smeshnoe
-/obj/structure/toilet/AltClick(mob/living/M)
-	. = ..()
-	add_fingerprint(M)
+/obj/structure/toilet/right_click_action(mob/living/user)
+	. = TRUE
+	add_fingerprint(user)
 	if(world.time <= next_flush)
-		to_chat(M, "<span class='warning'>[src] is filling with water. Please wait [DisplayTimeText(next_flush - world.time)].</span>")
+		to_chat(user, "<span class='warning'>[src] is filling with water. Please wait [DisplayTimeText(next_flush - world.time)].</span>")
 		return
 	next_flush = world.time + flush_cooldown
 	playsound(src, pick('modular_bluemoon/sound/items/Unitaz.ogg'), 30, rand(0.90,1.10),3)
-	visible_message(span_warning("[M] pressed the flush button and flushed the toilet!"))
+	visible_message(span_warning("[user] pressed the flush button and flushed the toilet!"))
 
 // BLUEMOON ADD END
 

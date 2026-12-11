@@ -95,6 +95,9 @@
 	if(cpu)
 		cpu.AltClick(user)
 
+/obj/machinery/modular_computer/right_click_action(mob/user)
+	return cpu?.right_click_action(user)
+
 //ATTACK HAND IGNORING PARENT RETURN VALUE
 // On-click handling. Turns on the computer if it's off and opens the GUI.
 /obj/machinery/modular_computer/interact(mob/user)

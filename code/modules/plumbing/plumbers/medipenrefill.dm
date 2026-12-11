@@ -64,7 +64,7 @@
 	. += span_notice("Количество слотов: [max_medipens]. Время заправки: [DisplayTimeText(refill_time)].")
 	if(speed_up_percent)
 		. += span_notice("- Машина работает на [span_nicegreen("[speed_up_percent]%")] быстрее.")
-	. += span_info("Alt-click для извлечения медипена.")
+	. += span_info("ПКМ для извлечения медипена.")
 
 /obj/machinery/medipen_refiller/is_operational()
 	return ..() && anchored && !panel_open
@@ -232,8 +232,7 @@
 	if(default_deconstruction_crowbar(item))
 		return TRUE
 
-/obj/machinery/medipen_refiller/AltClick(mob/user)
-	. = ..()
+/obj/machinery/medipen_refiller/right_click_action(mob/user)
 	if(!user.canUseTopic(src, BE_CLOSE, no_tk = TRUE, silent = TRUE))
 		return
 	// First, an attempt to take full medipens
@@ -244,12 +243,12 @@
 			var/obj/item/reagent_containers/hypospray/medipen/pen = medipens[slot]
 			if(pen.reagents.total_volume > 0)
 				eject_medipen(slot, user)
-				return
+				return TRUE
 	if(!empty)
 		for(var/slot in 1 to length(medipens))
 			if(medipens[slot])
 				eject_medipen(slot, user)
-				return
+				return TRUE
 
 /obj/machinery/medipen_refiller/ui_state(mob/user)
 	return GLOB.default_state

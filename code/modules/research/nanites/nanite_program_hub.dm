@@ -72,11 +72,11 @@
 		user.put_in_active_hand(disk)
 	disk = null
 
-/obj/machinery/nanite_program_hub/AltClick(mob/user)
+/obj/machinery/nanite_program_hub/right_click_action(mob/user)
 	if(disk && user.canUseTopic(src, !issilicon(user)))
 		to_chat(user, "<span class='notice'>You take out [disk] from [src].</span>")
 		eject(user)
-	return
+		return TRUE
 
 /obj/machinery/nanite_program_hub/ui_interact(mob/user, datum/tgui/ui)
 	ui = SStgui.try_update_ui(user, src, ui)

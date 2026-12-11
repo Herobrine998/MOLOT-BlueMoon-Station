@@ -118,7 +118,7 @@ GLOBAL_LIST_INIT(possible_squad_leader_first_names, list(\
 	name = "Advanced Pinpointer"
 	desc = "Усовершенствованный трекер с квантовым детектором сигнатур. \
 		Отслеживает персонал без датчиков, киборгов и ИИ, а также предметы. \
-		ALT-ЛКМ — смена режима, ЛКМ — выбор цели и вкл/выкл."
+		ПКМ — смена режима, ЛКМ — выбор цели и вкл/выкл."
 	icon_state = "pinpointer_syndicate"
 	item_state = "electronic"
 	resets_target = FALSE
@@ -132,7 +132,7 @@ GLOBAL_LIST_INIT(possible_squad_leader_first_names, list(\
 
 /obj/item/pinpointer/adv/examine(mob/user)
 	. = ..()
-	. += "Режим: <b>[get_mode_name()]</b>. ALT-ЛКМ — сменить режим."
+	. += "Режим: <b>[get_mode_name()]</b>. ПКМ — сменить режим."
 	if(active && target)
 		. += "Цель: <b>[target]</b>."
 
@@ -155,7 +155,8 @@ GLOBAL_LIST_INIT(possible_squad_leader_first_names, list(\
 	else
 		minimum_range = 0
 
-/obj/item/pinpointer/adv/AltClick(mob/living/user)
+/obj/item/pinpointer/adv/right_click_action(mob/living/user)
+	. = TRUE
 	switch_tracking_mode(user)
 
 /obj/item/pinpointer/adv/proc/switch_tracking_mode(mob/living/user)

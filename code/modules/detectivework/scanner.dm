@@ -51,8 +51,8 @@
 	if(scanning)
 		. += span_warning("Идёт анализ... [scan_progress]%")
 
-/obj/item/detective_scanner/AltClick(mob/living/user)
-	. = ..()
+/obj/item/detective_scanner/right_click_action(mob/living/user)
+	. = TRUE
 	if(!user.canUseTopic(src, be_close=TRUE))
 		return
 	. = TRUE

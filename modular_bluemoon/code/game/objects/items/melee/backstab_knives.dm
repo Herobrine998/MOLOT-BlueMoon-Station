@@ -40,7 +40,7 @@
 	if(silent_backstab)
 		. += "\n\n<span class='notice'>Apparently, this knife is VERY good for covert killings</span>"
 	else // Если он убивает тихо, то не важно, включен ли спикер
-		. += "\n\n<span class='notice'>It seems, that after-backstab-speech subsystem is currently <span class='boldnotice'>[speech_after_backstab ? "ON" : "OFF"]</span> and can be toggled with <span class='boldnotice'>Alt+Click!</span></span>"
+		. += "\n\n[span_notice("Реплика после удара в спину [speech_after_backstab ? "включена" : "выключена"]. ПКМ переключает её.")]"
 	if(peaceful)
 		. += "\n\n<span class='notice'>Don't you think this knife is uncapable of killing someone at all?</span>"
 
@@ -77,8 +77,7 @@
 	else
 		return ..()
 
-/obj/item/kitchen/knife/backstabber/AltClick(mob/living/carbon/user)
-	. = ..()
+/obj/item/kitchen/knife/backstabber/right_click_action(mob/living/carbon/user)
 	if(!istype(user) || !user.canUseTopic(src, BE_CLOSE) || silent_backstab)
 		return
 	toggle_speaker()

@@ -78,7 +78,7 @@
 	if(portal_mode == WALLSTUCK)
 		inspect_mode = "застрял в стене"
 	. += span_notice("Сейчас он в режиме «[inspect_mode]».")
-	. += span_notice("Alt+Click, чтобы сменить режим.")
+	. += span_notice("ПКМ, чтобы сменить режим.")
 
 /obj/structure/lewd_portal/user_buckle_mob(mob/living/M, mob/user, check_loc)
 	if(M.client?.prefs?.erppref != "Yes")
@@ -272,7 +272,8 @@
 				unbuckled_mob.pixel_x += 12
 	. = ..()
 
-/obj/structure/lewd_portal/AltClick(mob/user)
+/obj/structure/lewd_portal/right_click_action(mob/user)
+	. = TRUE
 	if(!user.canUseTopic(src, BE_CLOSE, FALSE, NO_TK))
 		return
 	if(isnull(linked_portal))

@@ -45,7 +45,7 @@
 	if(picked_hairstyle)
 		. += span_notice("Wearing it will change your hairstyle to '[picked_hairstyle]'.")
 	. += span_notice("<b>Use in hand</b> to pick a new hairstyle.")
-	. += span_notice("<b>Alt-click</b> [src] to fling it.")
+	. += span_notice("ПКМ запускает резинку.")
 
 /obj/item/clothing/head/hair_tie/mob_can_equip(mob/living/M, mob/living/equipper, slot, disable_warning = FALSE, bypass_equip_delay_self = FALSE, clothing_check = FALSE, list/return_warning)
 	if(ishuman(M))
@@ -92,7 +92,8 @@
 	H.update_hair()
 	actual_hairstyle = null
 
-/obj/item/clothing/head/hair_tie/AltClick(mob/living/user)
+/obj/item/clothing/head/hair_tie/right_click_action(mob/living/user)
+	. = TRUE
 	if(!user.is_holding(src))
 		balloon_alert(user, "hold in-hand!")
 		return

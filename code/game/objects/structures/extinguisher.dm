@@ -40,7 +40,7 @@
 
 /obj/structure/extinguisher_cabinet/examine(mob/user)
 	. = ..()
-	. += "<span class='notice'>Alt-click, чтобы [opened ? "закрыть":"открыть"].</span>"
+	. += span_notice("ПКМ, чтобы [opened ? "закрыть":"открыть"].")
 
 /obj/structure/extinguisher_cabinet/Destroy()
 	if(stored_extinguisher)
@@ -115,8 +115,7 @@
 /obj/structure/extinguisher_cabinet/attack_paw(mob/user)
 	return attack_hand(user)
 
-/obj/structure/extinguisher_cabinet/AltClick(mob/living/user)
-	. = ..()
+/obj/structure/extinguisher_cabinet/right_click_action(mob/living/user)
 	if(!istype(user) || !user.canUseTopic(src, BE_CLOSE, ismonkey(user)))
 		return
 	toggle_cabinet(user)

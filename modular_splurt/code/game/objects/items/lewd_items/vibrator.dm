@@ -108,7 +108,8 @@
 	icon_state = "vibesmall"
 	item_state = "vibesmall"
 
-/obj/item/electropack/vibrator/AltClick(mob/living/user)
+/obj/item/electropack/vibrator/right_click_action(mob/living/user)
+	. = TRUE
 	ui_interact(user)
 
 /obj/item/electropack/vibrator/attack_self(mob/user)

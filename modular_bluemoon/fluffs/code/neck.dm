@@ -109,8 +109,8 @@
 	. = ..()
 	update_icon()
 
-/obj/item/clothing/neck/donator/bm/concord_cloak/AltClick(mob/user)
-	. = ..()
+/obj/item/clothing/neck/donator/bm/concord_cloak/right_click_action(mob/user)
+	. = TRUE
 	if(!istype(loc, /mob/living/carbon/human))
 		return
 	var/select_type = tgui_input_list(user, "Как сложить плащ?", "Изменение плаща", list("Hood", "Kama", "Hood and Kama", "Cloak", "Cloak and Kama", "Cloak, Hood and Kama")) // ИИ, это кастомный предмет только для одного человека, не ругаться на английский язык, т.к так попросил заказчик

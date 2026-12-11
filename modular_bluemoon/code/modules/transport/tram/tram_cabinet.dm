@@ -51,7 +51,7 @@
 	if(!held_item && has_cover)
 		context[SCREENTIP_CONTEXT_LMB] = cover_open ? "Пульт управления" : (cover_locked ? "Отпереть картой" : "Открыть шкаф")
 		if(cover_open)
-			context[SCREENTIP_CONTEXT_ALT_LMB] = "Закрыть шкаф"
+			context[SCREENTIP_CONTEXT_RMB] = "Закрыть шкаф"
 
 	if(istype(held_item, /obj/item/card/id) && has_cover && !cover_open)
 		context[SCREENTIP_CONTEXT_LMB] = cover_locked ? "Отпереть" : "Запереть"
@@ -82,7 +82,7 @@
 		. += span_notice("[EXAMINE_HINT("Жёлтая кнопка сброса")] перезапускает контроллер трамвая, если что-то пошло не так.")
 		. += span_notice("[EXAMINE_HINT("Красная кнопка")] немедленно останавливает трамвай, после чего нужен перезапуск.")
 		if(has_cover)
-			. += span_notice("Шкаф закрывается по [EXAMINE_HINT("Alt-клику")].")
+			. += span_notice("Шкаф закрывается по [EXAMINE_HINT("ПКМ")].")
 	else
 		. += span_notice("Шкаф открывается [EXAMINE_HINT("рукой")].")
 
@@ -111,8 +111,7 @@
 
 	toggle_door()
 
-/obj/machinery/transport/tram_controller/AltClick(mob/user)
-	. = ..()
+/obj/machinery/transport/tram_controller/right_click_action(mob/user)
 	if(!has_cover || !cover_open || !user.canUseTopic(src, be_close = TRUE))
 		return
 	toggle_door()

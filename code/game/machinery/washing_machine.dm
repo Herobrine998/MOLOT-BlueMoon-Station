@@ -170,12 +170,12 @@ GLOBAL_LIST_INIT(dye_registry, list(
 /obj/machinery/washing_machine/examine(mob/user)
 	. = ..()
 	if(!busy)
-		. += "<span class='notice'><b>Alt-click</b> it to open or close its door.</span>"
+		. += span_notice("ПКМ открывает или закрывает дверцу.")
 	if(has_buckled_mobs())
 		. += "<span class='notice'>Someone is stuck in it.</span>"
 
-/obj/machinery/washing_machine/AltClick(mob/user)
-	. = ..()
+/obj/machinery/washing_machine/right_click_action(mob/user)
+	. = TRUE
 	if(busy)
 		to_chat(user, "<span class='notice'>[src] is busy.</span>")
 		return TRUE
@@ -407,7 +407,7 @@ GLOBAL_LIST_INIT(dye_registry, list(
 /obj/machinery/washing_machine/add_context(atom/source, list/context, obj/item/held_item, mob/living/user)
 	. = ..()
 	. = CONTEXTUAL_SCREENTIP_SET
-	LAZYSET(context[SCREENTIP_CONTEXT_ALT_LMB], INTENT_ANY, state_open ? "Закрыть крышку" : "Открыть крышку")
+	LAZYSET(context[SCREENTIP_CONTEXT_RMB], INTENT_ANY, state_open ? "Закрыть крышку" : "Открыть крышку")
 
 	if(held_item?.tool_behaviour == TOOL_SCREWDRIVER)
 		LAZYSET(context[SCREENTIP_CONTEXT_LMB], INTENT_ANY, panel_open ? "Закрутить панель" : "Открутить панель")

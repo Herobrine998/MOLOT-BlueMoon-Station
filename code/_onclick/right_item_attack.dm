@@ -1,6 +1,6 @@
 /obj/item/proc/rightclick_melee_attack_chain(mob/user, atom/target, params)
 	if(!alt_pre_attack(target, user, params)) //Hey, does this item have special behavior that should override all normal right-click functionality?
-		if(!target.altattackby(src, user, params)) //Does the target do anything special when we right-click on it?
+		if(!target.altattackby(src, user, params) && !target.right_click_action(user))
 			. = melee_attack_chain(user, target, params) //Ugh. Lame! I'm filing a legal complaint about the discrimination against the right mouse button!
 		else
 			. = TRUE

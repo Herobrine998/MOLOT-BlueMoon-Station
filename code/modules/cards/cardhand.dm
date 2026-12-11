@@ -14,7 +14,7 @@
 
 /obj/item/toy/cards/cardhand/add_context(atom/source, list/context, obj/item/held_item, mob/living/user)
 	. = ..()
-	context[SCREENTIP_CONTEXT_ALT_LMB] = "Перевернуть"
+	context[SCREENTIP_CONTEXT_RMB] = "Перевернуть"
 	return CONTEXTUAL_SCREENTIP_SET
 
 /obj/item/toy/cards/cardhand/add_item_context(obj/item/source, list/context, atom/target, mob/living/user)
@@ -27,7 +27,7 @@
 	. = ..()
 	if(cards_flipped)
 		. += "It contains: <b>[dd_list2text(cards, " | ")]</b>."
-	. += span_notice("Alt-click to flip cards.")
+	. += span_notice("ПКМ переворачивает карты.")
 
 /obj/item/toy/cards/cardhand/attack_self(mob/user)
 	if(usr.stat || !ishuman(usr))
@@ -84,7 +84,8 @@
 		if(C.insert(src, user))
 			user.visible_message("[user] adds a cards to [user.ru_ego()] hand.", "You add the cards to your hand.")
 
-/obj/item/toy/cards/cardhand/AltClick(mob/user)
+/obj/item/toy/cards/cardhand/right_click_action(mob/user)
+	. = TRUE
 	cards_flipped = !cards_flipped
 	update_icon()
 

@@ -132,13 +132,13 @@
 	if(in_range(src, user) || isobserver(user))
 		. += "[readout()]"
 		if(!COOLDOWN_FINISHED(src, mute_pet))
-			. += span_notice("<b>Alt-click</b>, чтобы отключить функцию звука.")
+			. += span_notice("<b>ПКМ</b>, чтобы отключить функцию звука.")
 		else
-			. += span_notice("<b>Alt-click</b> для временного отключения уведомлений.")
+			. += span_notice("<b>ПКМ</b> для временного отключения уведомлений.")
 
 /obj/item/toy/nyamagotchi/add_context(atom/source, list/context, obj/item/held_item, mob/living/user)
 	context[SCREENTIP_CONTEXT_LMB] = "Взаимодействовать"
-	context[SCREENTIP_CONTEXT_ALT_LMB] = "Звук вкл/выкл"
+	context[SCREENTIP_CONTEXT_RMB] = "Звук вкл/выкл"
 	return CONTEXTUAL_SCREENTIP_SET
 
 /obj/item/toy/nyamagotchi/proc/readout()
@@ -183,8 +183,8 @@
 			if("Check Status")
 				check_status()
 
-/obj/item/toy/nyamagotchi/AltClick(mob/user)
-	. = ..()
+/obj/item/toy/nyamagotchi/right_click_action(mob/user)
+	. = TRUE
 	if(user != loc)
 		return
 

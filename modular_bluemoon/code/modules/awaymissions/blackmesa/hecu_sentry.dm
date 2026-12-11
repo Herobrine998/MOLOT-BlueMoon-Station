@@ -64,9 +64,9 @@
 /obj/machinery/porta_turret/hecu/setup()
 	return
 
-/obj/machinery/porta_turret/hecu/AltClick(mob/user)
+/obj/machinery/porta_turret/hecu/right_click_action(mob/user)
 	if(!isliving(user) || !user.client || !can_interact(user))
-		return ..()
+		return FALSE
 
 	var/mob/living/current_targeting_user = get_targeting_user()
 	if(current_targeting_user && (!current_targeting_user.client || current_targeting_user.stat == DEAD))
@@ -86,7 +86,7 @@
 
 	targeting_user_ref = WEAKREF(user)
 	user.client.click_intercept = src
-	to_chat(user, "<span class='notice'>Click a valid mob to order [src] to attack it. Alt-click the sentry again to cancel.</span>")
+	to_chat(user, span_notice("Щёлкните по цели, чтобы приказать турели атаковать её. Нажмите ПКМ по турели ещё раз, чтобы отменить выбор."))
 	return TRUE
 
 /obj/machinery/porta_turret/hecu/proc/clear_targeting_user()
@@ -122,6 +122,11 @@
 /obj/machinery/porta_turret/hecu/InterceptClickOn(mob/living/caller, params, atom/A)
 	if(caller != get_targeting_user() || !caller.client || caller.client.click_intercept != src)
 		return FALSE
+	if(A == src)
+		var/list/modifiers = params2list(params)
+		if(modifiers[RIGHT_CLICK] && !modifiers[SHIFT_CLICK] && !modifiers[CTRL_CLICK] && !modifiers[ALT_CLICK] && !modifiers[MIDDLE_CLICK])
+			right_click_action(caller)
+			return TRUE
 	if(!isliving(A))
 		to_chat(caller, "<span class='warning'>Choose a living mob in the sentry's line of sight.</span>")
 		return TRUE

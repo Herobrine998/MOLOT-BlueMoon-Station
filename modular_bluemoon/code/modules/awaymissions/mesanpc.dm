@@ -148,7 +148,8 @@
 
 	start_dialogue(user)
 
-/obj/machinery/negotiations_radio/AltClick(mob/user)
+/obj/machinery/negotiations_radio/right_click_action(mob/user)
+	. = TRUE
 	if(!user || !src || !can_skip_dialogue || dialogue_completed)
 		return
 

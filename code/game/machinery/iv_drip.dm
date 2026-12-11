@@ -172,7 +172,8 @@
 	else
 		toggle_mode()
 
-/obj/machinery/iv_drip/AltClick(mob/living/user)
+/obj/machinery/iv_drip/right_click_action(mob/living/user)
+	. = TRUE
 	if(!user.canUseTopic(src, be_close=TRUE))
 		return
 	if(dripfeed)
@@ -225,7 +226,7 @@
 	. = ..()
 	if(get_dist(user, src) > 2)
 		return
-	. += span_notice("Alt-Click при наличии ёмкости для настройки объёмов инъекции.")
+	. += span_notice("ПКМ при наличии ёмкости для настройки объёмов инъекции.")
 	. += span_notice("[src] в режиме [mode ? "инъекции препаратов" : "сбора крови"].")
 
 	if(beaker)
@@ -247,7 +248,7 @@
 	..()
 	icon_state += "_tele"
 
-/obj/machinery/iv_drip/telescopic/AltClick(mob/user)
+/obj/machinery/iv_drip/telescopic/right_click_action(mob/user)
 	if (attached || beaker || !user.canUseTopic(src, BE_CLOSE))
 		return ..()
 	new /obj/item/tele_iv(get_turf(src))

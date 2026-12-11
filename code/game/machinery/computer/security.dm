@@ -54,8 +54,8 @@
 		return
 	return ..()
 
-/obj/machinery/computer/secure_data/AltClick(mob/user)
-	. = ..()
+/obj/machinery/computer/secure_data/right_click_action(mob/user)
+	. = TRUE
 	if(!can_interact(user))
 		return
 	ui_login_eject()

@@ -126,16 +126,17 @@
 	if(!bank_support || (bank_support == ID_LOCKED_BANK_ACCOUNT && !registered_account))
 		. += span_info("Эта ID-карта не имеет банковского счёта. Должно быть, устаревшая модель...")
 		return
+	var/bank_click = istype(src, /obj/item/card/id/knight) ? "Alt+ЛКМ" : "ПКМ"
 	if(registered_account)
 		. += span_info("Привязанный к ID-карте аккаунт записан на имя \"[registered_account.account_holder]\". На счету находится \
 		[registered_account.account_balance] [ru_plural(registered_account.account_balance, "кредит", "кредита", "кредитов")] \
-		[span_tooltip_fast("Кредиты в форме голочипов можно извлечь из ID через alt-клик. Вы можете пополнить счёт, прижимая голочипы, наличные или монеты к ID.")].")
+		[span_tooltip_fast("Кредиты в форме голочипов можно извлечь из ID по [bank_click]. Вы можете пополнить счёт, прижимая голочипы, наличные или монеты к ID.")].")
 		var/spend_hint = econ_wallet_examine_hint(registered_account, user)
 		if(spend_hint)
 			. += spend_hint
 		. += span_boldnotice("Можно осмотреть получше.")
 	else
-		. += span_info("У данной карты нет зарегистрированного аккаунта. Alt-клик, чтобы добавить.")
+		. += span_info("У карты нет банковского счёта. Нажмите [bank_click], чтобы привязать счёт.")
 
 /obj/item/card/id/proc/examine_banking_info(mob/user)
 	. = list()
@@ -155,7 +156,7 @@
 		if(D)
 			. += "На балансе [vocabulary_to_ru(GLOB.budget_ru_genitive, D.account_holder)] находится [D.account_balance] [ru_plural(D.account_balance, "кредит", "кредита", "кредитов")]."
 		if(registered_account.account_holder == user.real_name)
-			. += span_notice("В случае утери этой ID-карты, вы можете привязать свой аккаунт через <b>alt-клик</b> по карте без аккаунта.")
+			. += span_notice("Если потеряете карту, привяжите свой счёт по [istype(src, /obj/item/card/id/knight) ? "Alt+ЛКМ" : "ПКМ"] на карте без счёта.")
 	for(var/datum/econ_contract/contract as anything in SSeconomy.contracts_taken_by(registered_account))
 		var/reward = contract.payout()
 		. += span_info("Взятый контракт NT: <b>[contract.title]</b>, прогресс [contract.progress_text() || "-"], награда [reward] [ru_plural(reward, "кредит", "кредита", "кредитов")].")
@@ -434,10 +435,13 @@
 	to_chat(user, "<span class='warning'>Предоставленный номер банковского счета недействителен.</span>")
 	return
 
-/obj/item/card/id/AltClick(mob/living/user)
-	. = ..()
+/obj/item/card/id/right_click_action(mob/living/user)
+	return manage_id_account(user)
+
+/obj/item/card/id/proc/manage_id_account(mob/living/user)
 	//BLUEMOON ADD стикеры на карту
 	if(sticker_prefix || sticker_suffix)
+		. = TRUE
 		var/list/buttons = list("Снять наличные")
 		if(sticker_prefix)
 			buttons += "Убрать префикс-стикер"
@@ -460,6 +464,7 @@
 	if(!bank_support || !alt_click_can_use_id(user))
 		return
 
+	. = TRUE
 	if(!registered_account && bank_support == ID_FREE_BANK_ACCOUNT)
 		set_new_account(user)
 		return
@@ -1375,8 +1380,12 @@
 	id_overlay.color = id_color
 	. += id_overlay
 
+/obj/item/card/id/knight/right_click_action(mob/living/user)
+	return FALSE
+
 /obj/item/card/id/knight/AltClick(mob/living/user)
 	. = ..()
+	manage_id_account(user)
 	if(!in_range(src, user))	//Basic checks to prevent abuse
 		return
 	if(user.incapacitated() || !istype(user))

@@ -32,7 +32,7 @@
 /obj/machinery/defibrillator_mount/examine(mob/user)
 	. = ..()
 	if(defib)
-		. += "<span class='notice'>Дефибриллятор закреплён. Alt-click, чтобы снять его.<span>"
+		. += span_notice("Дефибриллятор закреплён. ПКМ снимает его.")
 		if(GLOB.security_level >= SEC_LEVEL_RED)
 			. += "<span class='notice'>Из-за кода тревоги, фиксирующие зажимы могут быть переключены ID-картой.</span>"
 		else
@@ -148,8 +148,7 @@
 		qdel(src)
 	return TRUE
 
-/obj/machinery/defibrillator_mount/AltClick(mob/living/carbon/user)
-	. = ..()
+/obj/machinery/defibrillator_mount/right_click_action(mob/living/carbon/user)
 	if(!istype(user) || !user.canUseTopic(src, BE_CLOSE, FALSE, NO_TK))
 		return
 	. = TRUE

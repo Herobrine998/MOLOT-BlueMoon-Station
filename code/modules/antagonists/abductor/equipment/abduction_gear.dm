@@ -432,6 +432,9 @@
 /obj/item/paper/guides/antag/abductor/AltClick()
 	return //otherwise it would fold into a paperplane.
 
+/obj/item/paper/guides/antag/abductor/right_click_action(mob/user)
+	return FALSE
+
 #define BATON_STUN 0
 #define BATON_SLEEP 1
 #define BATON_CUFF 2

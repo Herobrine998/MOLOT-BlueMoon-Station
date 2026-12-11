@@ -149,8 +149,8 @@
 /obj/machinery/big_manipulator/examine(mob/user)
 	. = ..()
 
-/obj/machinery/big_manipulator/AltClick(mob/user)
-	. = ..()
+/obj/machinery/big_manipulator/right_click_action(mob/user)
+	. = TRUE
 	eject_task_disk(user)
 	return
 

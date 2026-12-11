@@ -435,6 +435,9 @@ SLEEPER CODE IS IN game/objects/items/devices/dogborg_sleeper.dm !
 	//function for when alt-clicked -  do nothing for now - do not call parent
 	return
 
+/obj/item/sucking_machine/pleasuremaw/right_click_action(mob/living/user)
+	return FALSE
+
 /obj/item/sucking_machine/pleasuremaw/afterattack(atom/target, mob/living/silicon/robot/user, proximity)
 	//use pleasuremaw on designated body part in different ways depending on the intent
 	if(!proximity || !check_allowed_items(target) || !istype(user))

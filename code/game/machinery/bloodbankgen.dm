@@ -286,14 +286,15 @@
 	playsound(src, 'sound/machines/eject.ogg', 70, 1)
 	update_icon()
 
-/obj/machinery/bloodbankgen/AltClick(mob/user)
-	. = ..()
+/obj/machinery/bloodbankgen/right_click_action(mob/user)
 	if(!user.canUseTopic(src, BE_CLOSE, no_tk = TRUE, silent = TRUE))
 		return
 	if(outbag)
 		detach_bag(user, FALSE)
+		return TRUE
 	else if(bag)
 		detach_bag(user, TRUE)
+		return TRUE
 
 /obj/machinery/bloodbankgen/ui_state(mob/user)
 	return GLOB.default_state

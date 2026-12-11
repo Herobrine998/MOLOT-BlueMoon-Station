@@ -47,7 +47,7 @@
 
 /obj/vehicle/ridden/lavaboat/dragon/gladiator
 	name = "\proper Gladiator's surfboard"
-	desc = "This thing can be used to cross lava rivers... I guess. Alt click to turn into back into a shield."
+	desc = "Лодка для переправы через лаву. ПКМ превращает её обратно в щит."
 	icon = 'modular_sand/icons/obj/shields.dmi'
 	icon_state = "raft"
 	resistance_flags = INDESTRUCTIBLE | LAVA_PROOF | FIRE_PROOF | UNACIDABLE | ACID_PROOF
@@ -59,12 +59,13 @@
 	D.allowed_turf_typecache = typecacheof(/turf/open) //thanks Bob for telling me it was on purpose
 	D.keytype = null
 
-/obj/vehicle/ridden/lavaboat/dragon/gladiator/AltClick(mob/user)
-	..()
+/obj/vehicle/ridden/lavaboat/dragon/gladiator/right_click_action(mob/user)
+	. = ..()
 	if(isliving(user))
 		if(do_after(user, 2 SECONDS, src))
 			new /obj/item/shield/riot/tower/swat/gladiator(get_turf(user))
 			qdel(src)
+		return TRUE
 
 //bubblegum
 /obj/structure/closet/crate/necropolis/bubblegum/PopulateContents()

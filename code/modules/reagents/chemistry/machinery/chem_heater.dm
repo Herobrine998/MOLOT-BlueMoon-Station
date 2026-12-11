@@ -30,8 +30,8 @@
 	else
 		icon_state = "mixer0b"
 
-/obj/machinery/chem_heater/AltClick(mob/living/user)
-	. = ..()
+/obj/machinery/chem_heater/right_click_action(mob/living/user)
+	. = TRUE
 	if(!can_interact(user) || !user.canUseTopic(src, BE_CLOSE, FALSE, NO_TK))
 		return
 	replace_beaker(user)

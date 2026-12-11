@@ -23,10 +23,10 @@
 /obj/item/nanite_remote/examine(mob/user)
 	. = ..()
 	if(locked)
-		. += "<span class='notice'>Alt-click to unlock.</span>"
+		. += span_notice("ПКМ разблокирует пульт.")
 
-/obj/item/nanite_remote/AltClick(mob/user)
-	. = ..()
+/obj/item/nanite_remote/right_click_action(mob/user)
+	. = TRUE
 	if(!user.canUseTopic(src, BE_CLOSE))
 		return
 	if(locked)

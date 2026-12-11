@@ -425,7 +425,8 @@
 /obj/item/ammo_box/magazine/m12g/pancor/update_icon()
 	icon_state = ammo_count() ? "pancordrum" : "pancordrumempt"
 
-/obj/item/ammo_box/magazine/m12g/pancor/AltClick(mob/living/user)
+/obj/item/ammo_box/magazine/m12g/pancor/right_click_action(mob/living/user)
+	. = TRUE
 	if(!istype(user) || !user.canUseTopic(src, BE_CLOSE, ismonkey(user)) || item_flags & IN_STORAGE)
 		return
 	if(ammo_count())

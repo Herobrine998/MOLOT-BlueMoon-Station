@@ -11,7 +11,7 @@
 
 /obj/item/assembly/health/examine(mob/user)
 	. = ..()
-	. += "Use it in hand to turn it off/on and Alt-click to swap between \"detect death\" mode and \"detect critical state\" mode."
+	. += "Датчик включается и выключается при использовании в руке. ПКМ переключает обнаружение смерти и критического состояния."
 	. += "[src.scanning ? "The sensor is on and you can see [health_scan] displayed on the screen" : "The sensor is off"]."
 
 /obj/item/assembly/health/activate()
@@ -29,13 +29,14 @@
 	update_icon()
 	return secured
 
-/obj/item/assembly/health/AltClick(mob/living/user)
+/obj/item/assembly/health/right_click_action(mob/living/user)
+	. = TRUE
 	if(alarm_health == HEALTH_THRESHOLD_CRIT)
 		alarm_health = HEALTH_THRESHOLD_DEAD
-		to_chat(user, "<span class='notice'>You toggle [src] to \"detect death\" mode.</span>")
+		to_chat(user, span_notice("Вы переключили [src] на обнаружение смерти."))
 	else
 		alarm_health = HEALTH_THRESHOLD_CRIT
-		to_chat(user, "<span class='notice'>You toggle [src] to \"detect critical state\" mode.</span>")
+		to_chat(user, span_notice("Вы переключили [src] на обнаружение критического состояния."))
 
 /obj/item/assembly/health/process()
 	if(!scanning || !secured)

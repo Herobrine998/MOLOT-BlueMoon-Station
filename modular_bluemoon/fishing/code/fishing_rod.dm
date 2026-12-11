@@ -548,8 +548,8 @@
 	bait_speed_mult = 1.1
 	ui_description = "Высокотехнологичная удочка с отличным контролем. Не требует наживки."
 
-/obj/item/fishing_rod/master/AltClick(mob/user)
-	. = ..()
+/obj/item/fishing_rod/master/right_click_action(mob/user)
+	. = TRUE
 	collapsed = !collapsed
 	update_icon()
 	user.balloon_alert(user, collapsed ? "сложена" : "разложена")
