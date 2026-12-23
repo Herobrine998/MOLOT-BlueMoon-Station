@@ -175,6 +175,18 @@
 	icon = 'icons/turf/walls.dmi'
 	icon_state = "rockvault"
 
+/turf/closed/wall/fluffy
+	name = "fluffy wall"
+	desc = "Стальную стену покрывает густой малиновый мех. Длинные пряди закручиваются в вихры."
+	icon = 'icons/turf/walls/fluffy_wall.dmi'
+	icon_state = "fluffy"
+	canSmoothWith = null
+
+/turf/closed/wall/fluffy/Initialize(mapload)
+	. = ..()
+	// Центрируем кадр 40×40 на клетке 32×32 вместе с углами сглаживания.
+	transform = matrix().Translate(-4, -4)
+
 /turf/closed/wall/ice
 	icon = 'icons/turf/walls/icedmetal_wall.dmi'
 	icon_state = "iced"
